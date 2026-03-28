@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>万福佛学院 - 智慧地图</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-container-highest": "#e0e4dc",
+          "secondary-fixed-dim": "#c9d4f0",
+          "outline-variant": "#afb3ac",
+          "on-primary-container": "#5d1119",
+          "on-secondary": "#f9f8ff",
+          "secondary-fixed": "#d7e2ff",
+          "on-primary-fixed-variant": "#691a21",
+          "inverse-primary": "#fe8d90",
+          "tertiary-fixed": "#fbd185",
+          "background": "#fafaf5",
+          "surface-container-lowest": "#ffffff",
+          "outline": "#787c75",
+          "surface-container": "#edefe8",
+          "primary-container": "#fe8d90",
+          "primary-fixed": "#fe8d90",
+          "primary-dim": "#8d363b",
+          "tertiary-fixed-dim": "#ecc479",
+          "on-error": "#fff7f6",
+          "on-error-container": "#6e1400",
+          "on-tertiary": "#fff8f1",
+          "on-surface-variant": "#5c605a",
+          "on-secondary-fixed-variant": "#515c73",
+          "surface-variant": "#e0e4dc",
+          "on-background": "#2f342e",
+          "error-dim": "#791903",
+          "tertiary-dim": "#6b4e0e",
+          "on-primary-fixed": "#330006",
+          "surface": "#fafaf5",
+          "on-surface": "#2f342e",
+          "on-tertiary-fixed": "#4a3400",
+          "error": "#a73b21",
+          "surface-dim": "#d8dbd3",
+          "surface-container-high": "#e7e9e2",
+          "secondary": "#545f77",
+          "on-secondary-fixed": "#353f56",
+          "surface-tint": "#9d4246",
+          "secondary-container": "#d7e2ff",
+          "tertiary": "#785a1a",
+          "tertiary-container": "#fbd185",
+          "primary-fixed-dim": "#ed8184",
+          "on-tertiary-container": "#624604",
+          "secondary-dim": "#48536a",
+          "surface-bright": "#fafaf5",
+          "on-primary": "#fff7f6",
+          "inverse-on-surface": "#9c9d99",
+          "surface-container-low": "#f3f4ee",
+          "on-secondary-container": "#475269",
+          "inverse-surface": "#0d0f0c",
+          "on-tertiary-fixed-variant": "#6c500f",
+          "primary": "#9d4246",
+          "error-container": "#fd795a"
+        },
+        fontFamily: {
+          "headline": ["Manrope", "sans-serif"],
+          "body": ["Manrope", "sans-serif"],
+          "label": ["Manrope", "sans-serif"]
+        },
+        borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+      },
+    },
+  }
+</script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Manrope', sans-serif;
+    background-color: #fafaf5;
+    color: #2f342e;
+    overflow: hidden;
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  /* Glass panels - the signature "Modern Monastery" element */
+  .glass-panel {
+    background: rgba(250, 250, 245, 0.82);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  .glass-panel-deep {
+    background: rgba(250, 250, 245, 0.65);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+  }
+
+  /* Map marker glow */
+  .marker-glow-primary { box-shadow: 0 0 18px 3px rgba(157, 66, 70, 0.35); }
+  .marker-glow-tertiary { box-shadow: 0 0 18px 3px rgba(120, 90, 26, 0.35); }
+
+  /* Leaflet overrides for the "Zen" aesthetic */
+  .leaflet-container { background: #f3f4ee; }
+  .leaflet-control-zoom,
+  .leaflet-control-attribution { display: none !important; }
+  .leaflet-tile { filter: saturate(0.25) brightness(1.08) contrast(0.92); }
+  .leaflet-popup-content-wrapper { border-radius: 1rem; box-shadow: 0 20px 60px -15px rgba(47,52,46,0.12); }
+  .leaflet-popup-tip { display: none; }
+
+  /* Custom cluster marker */
+  .cluster-marker {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9999px; font-family: 'Manrope', sans-serif;
+    font-weight: 800; letter-spacing: -0.03em;
+    box-shadow: 0 0 0 4px rgba(157,66,70,0.15), 0 8px 30px -8px rgba(157,66,70,0.3);
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .cluster-marker:hover { transform: scale(1.15); }
+
+  .temple-marker {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9999px;
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .temple-marker:hover { transform: scale(1.15); }
+
+  /* Entrance animations */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(157,66,70,0.3); }
+    50% { box-shadow: 0 0 0 12px rgba(157,66,70,0); }
+  }
+  .animate-slide-up { animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+  .animate-scale-in { animation: scaleIn 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+  .animate-pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+
+  .delay-100 { animation-delay: 0.1s; }
+  .delay-200 { animation-delay: 0.2s; }
+  .delay-300 { animation-delay: 0.3s; }
+  .delay-400 { animation-delay: 0.4s; }
+  .delay-500 { animation-delay: 0.5s; }
+  .delay-600 { animation-delay: 0.6s; }
+
+  /* Hide scrollbar */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Detail panel slide */
+  .detail-panel {
+    transform: translateX(100%);
+    transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+  }
+  .detail-panel.open { transform: translateX(0); }
+
+  /* Progress bar animation */
+  @keyframes growWidth {
+    from { width: 0; }
+  }
+  .animate-grow { animation: growWidth 1s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+  /* Override default markercluster styles */
+  .marker-cluster-custom {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9999px; font-family: 'Manrope', sans-serif;
+    font-weight: 800; letter-spacing: -0.03em; color: #fff7f6;
+    background: #9d4246;
+    box-shadow: 0 0 0 5px rgba(157,66,70,0.15), 0 8px 30px -8px rgba(157,66,70,0.35);
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .marker-cluster-custom:hover { transform: scale(1.12); }
+  .marker-cluster-custom .pulse-ring {
+    position: absolute; border-radius: 9999px;
+    background: rgba(157,66,70,0.08);
+    animation: pulseGlow 2.5s ease-in-out infinite;
+  }
+  /* Hide default markercluster styles */
+  .marker-cluster { background: none !important; }
+  .marker-cluster div { background: none !important; }
+</style>
+</head>
+
+<body class="selection:bg-primary-container selection:text-on-primary-container">
+<main class="relative h-screen w-full overflow-hidden">
+
+  <!-- ====== LEAFLET MAP ====== -->
+  <div id="map" class="absolute inset-0 z-0"></div>
+  <!-- Soft tonal overlay on top of map -->
+  <div class="absolute inset-0 z-[1] pointer-events-none bg-gradient-radial"
+       style="background: radial-gradient(ellipse at 40% 55%, transparent 30%, rgba(250,250,245,0.35) 100%);"></div>
+
+  <!-- ====== SEARCH BAR (Top Center) ====== -->
+  <div class="fixed top-7 left-1/2 -translate-x-1/2 z-[500] w-full max-w-lg px-4 opacity-0 animate-slide-up delay-200">
+    <div class="glass-panel rounded-full shadow-[0_24px_64px_-12px_rgba(47,52,46,0.08)] flex items-center px-5 py-2.5 border border-outline-variant/[0.08] group transition-all duration-300 hover:shadow-[0_32px_80px_-15px_rgba(47,52,46,0.12)]">
+      <span class="material-symbols-outlined text-on-surface-variant mr-3 group-focus-within:text-primary transition-colors text-xl">search</span>
+      <input id="searchInput"
+             class="w-full bg-transparent border-none focus:ring-0 focus:outline-none text-on-surface text-sm font-medium placeholder:text-on-surface-variant/50 tracking-tight"
+             placeholder="寻找附近的学堂..." data-i18n-placeholder="search_placeholder" type="text"/>
+      <div class="flex items-center gap-1.5 border-l border-outline-variant/15 ml-3 pl-3">
+        <button onclick="map.locate({setView:true, maxZoom:12})" class="p-1.5 rounded-full hover:bg-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-on-surface-variant text-lg hover:text-primary transition-colors">my_location</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== LANGUAGE TOGGLE (Top Right Corner) ====== -->
+  <div class="fixed top-7 right-7 z-[510] opacity-0 animate-fade-in delay-300">
+    <button id="langToggle" onclick="toggleLang()" class="glass-panel px-3 py-1.5 rounded-full shadow-sm border border-outline-variant/[0.06] flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all cursor-pointer">
+      <span class="material-symbols-outlined text-on-surface-variant text-sm">translate</span>
+      <span id="langLabel" class="text-[10px] font-bold tracking-wide text-on-surface-variant">中文</span>
+    </button>
+  </div>
+
+  <!-- ====== LEGEND (Top Right) ====== -->
+  <div class="fixed top-7 right-24 z-[500] flex gap-2.5 opacity-0 animate-fade-in delay-400">
+    <div class="glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-sm border border-outline-variant/[0.06]">
+      <div class="w-2 h-2 rounded-full bg-primary animate-pulse-glow"></div>
+      <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-on-surface-variant" data-i18n="legend_centers">Learning Centers</span>
+    </div>
+    <div class="glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-sm border border-outline-variant/[0.06]">
+      <div class="w-2 h-2 rounded-full bg-tertiary"></div>
+      <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-on-surface-variant" data-i18n="legend_temples">Temples</span>
+    </div>
+  </div>
+
+  <!-- ====== ZOOM CONTROLS (Right Side) ====== -->
+  <div class="fixed right-6 top-1/2 -translate-y-1/2 z-[500] flex flex-col gap-2 opacity-0 animate-fade-in delay-300">
+    <button onclick="map.zoomIn()" class="w-10 h-10 glass-panel rounded-xl flex items-center justify-center text-on-surface-variant shadow-lg hover:text-primary hover:scale-105 transition-all active:scale-95">
+      <span class="material-symbols-outlined text-xl">add</span>
+    </button>
+    <button onclick="map.zoomOut()" class="w-10 h-10 glass-panel rounded-xl flex items-center justify-center text-on-surface-variant shadow-lg hover:text-primary hover:scale-105 transition-all active:scale-95">
+      <span class="material-symbols-outlined text-xl">remove</span>
+    </button>
+    <div class="h-px w-5 bg-outline-variant/20 mx-auto my-0.5"></div>
+    <button onclick="map.setView([3.5, 103.5], 7)" class="w-10 h-10 glass-panel rounded-xl flex items-center justify-center text-on-surface-variant shadow-lg hover:text-primary hover:scale-105 transition-all active:scale-95">
+      <span class="material-symbols-outlined text-xl">center_focus_strong</span>
+    </button>
+  </div>
+
+  <!-- ====== ANALYTICS CARD (Bottom Left) ====== -->
+  <div class="fixed bottom-28 left-7 z-[500] w-[280px] opacity-0 animate-slide-up delay-300">
+    <div class="glass-panel p-6 rounded-[1.75rem] border border-outline-variant/[0.06] shadow-[0_24px_48px_-12px_rgba(47,52,46,0.1)]">
+      <!-- Header -->
+      <div class="flex justify-between items-start mb-5">
+        <div>
+          <h2 class="text-on-surface font-extrabold text-3xl tracking-[-0.04em] leading-none">2,880</h2>
+          <p class="text-on-surface-variant text-[10px] font-semibold uppercase tracking-[0.15em] mt-1" data-i18n="active_students">Active Students</p>
+        </div>
+        <div class="bg-primary/8 text-primary p-2.5 rounded-full">
+          <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+        </div>
+      </div>
+
+      <!-- Regional Breakdown -->
+      <div class="space-y-3.5 mt-5">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+              <span class="text-[11px] font-semibold text-on-surface">Selangor</span>
+            </div>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">1,356</span>
+          </div>
+          <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
+            <div class="bg-primary h-full rounded-full animate-grow" style="width: 47%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-primary-dim"></div>
+              <span class="text-[11px] font-semibold text-on-surface">Johor</span>
+            </div>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">1,038</span>
+          </div>
+          <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
+            <div class="bg-primary-dim h-full rounded-full animate-grow delay-100" style="width: 36%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
+              <span class="text-[11px] font-semibold text-on-surface">Kuala Lumpur</span>
+            </div>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">230</span>
+          </div>
+          <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
+            <div class="bg-secondary h-full rounded-full animate-grow delay-200" style="width: 8%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
+              <span class="text-[11px] font-semibold text-on-surface" data-i18n="others">Others</span>
+            </div>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">256</span>
+          </div>
+          <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
+            <div class="bg-tertiary h-full rounded-full animate-grow delay-300" style="width: 9%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button onclick="toggleDetailPanel()" class="mt-6 w-full py-2.5 bg-primary text-on-primary rounded-full font-bold text-[11px] tracking-[0.08em] uppercase transition-all duration-300 hover:bg-primary-dim hover:translate-y-[-2px] active:scale-[0.97] shadow-lg shadow-primary/15">
+        <span data-i18n="view_report">查看详情报告</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== BRANDING (Bottom Right) ====== -->
+  <div class="fixed bottom-28 right-7 z-[500] text-right opacity-0 animate-slide-up delay-500">
+    <div class="flex items-center justify-end gap-3 mb-1">
+      <div>
+        <h1 class="text-primary text-[1.6rem] font-extrabold tracking-[-0.04em] leading-none mb-0.5">万福佛学院</h1>
+        <p class="text-on-surface-variant text-[9px] font-semibold tracking-[0.25em] uppercase">Ban Foo Monastery</p>
+      </div>
+      <img src="https://images.squarespace-cdn.com/content/v1/697070e0a7aefb77ee3be8a4/d7488b2a-6aa7-4a15-9bf7-095d71102e1e/BFM+Logo+transparent+red.png?format=1500w"
+           alt="Ban Foo Monastery Logo" class="w-14 h-14 object-contain drop-shadow-sm"/>
+    </div>
+    <div class="mt-3.5 flex justify-end gap-2">
+      <button id="layerToggle" class="glass-panel w-9 h-9 rounded-full flex items-center justify-center cursor-pointer hover:bg-surface-container-low transition-all shadow-sm hover:scale-105 active:scale-95">
+        <span class="material-symbols-outlined text-on-surface-variant text-base">layers</span>
+      </button>
+      <button class="glass-panel w-9 h-9 rounded-full flex items-center justify-center cursor-pointer hover:bg-surface-container-low transition-all shadow-sm hover:scale-105 active:scale-95">
+        <span class="material-symbols-outlined text-on-surface-variant text-base">info</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== DETAIL PANEL (Right Slide-out) ====== -->
+  <div id="detailPanel" class="detail-panel fixed top-0 right-0 h-full w-[380px] z-[600] glass-panel-deep border-l border-outline-variant/[0.08] shadow-[-20px_0_60px_-20px_rgba(47,52,46,0.1)]">
+    <div class="h-full overflow-y-auto no-scrollbar p-8 pt-10">
+      <div class="flex justify-between items-center mb-8">
+        <h3 class="text-lg font-extrabold text-on-surface tracking-tight" data-i18n="detail_title">详情报告</h3>
+        <button onclick="toggleDetailPanel()" class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-on-surface-variant text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 gap-3 mb-8">
+        <div class="bg-surface-container-low/60 rounded-2xl p-4">
+          <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant mb-1" data-i18n="students">Students</p>
+          <p class="text-2xl font-extrabold text-primary tracking-tighter">2,880</p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5" data-i18n="eight_states">8 States</p>
+        </div>
+        <div class="bg-surface-container-low/60 rounded-2xl p-4">
+          <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant mb-1" data-i18n="branches">Branches</p>
+          <p class="text-2xl font-extrabold text-tertiary tracking-tighter">35</p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5" data-i18n="classes_count">221 Classes</p>
+        </div>
+      </div>
+
+      <!-- Regional Breakdown -->
+      <h4 class="text-[9px] font-bold uppercase tracking-[0.25em] text-on-surface-variant mb-4" data-i18n="by_state">By State</h4>
+      <div class="space-y-3 mb-8">
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">1</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Selangor</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_7">7 branches</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">1,356</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">2</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Johor</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_18">18 branches</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">1,038</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">3</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Kuala Lumpur</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_3">3 branches</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">230</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">4</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Penang</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_2a">2 branches</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">109</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">5</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Perak</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_2b">2 branches</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">78</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">6</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Sarawak</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_1a">1 branch</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">37</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">7</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Perlis</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_1b">1 branch</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">17</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">8</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Terengganu</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_1c">1 branch</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">15</span>
+        </div>
+      </div>
+
+      <!-- Associated Temples -->
+      <h4 class="text-[9px] font-bold uppercase tracking-[0.25em] text-on-surface-variant mb-4" data-i18n="assoc_temples">Associated Temples</h4>
+      <div class="space-y-3">
+        <div class="flex items-center gap-3 bg-tertiary-container/20 rounded-xl px-4 py-3">
+          <span class="material-symbols-outlined text-tertiary text-xl" style="font-variation-settings: 'FILL' 1;">temple_buddhist</span>
+          <div>
+            <p class="text-[12px] font-bold text-on-surface">万福寺 Ban Foo Monastery</p>
+            <p class="text-[10px] text-on-surface-variant">Ulu Tiram, Johor, Malaysia</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 bg-tertiary-container/20 rounded-xl px-4 py-3">
+          <span class="material-symbols-outlined text-tertiary text-xl" style="font-variation-settings: 'FILL' 1;">temple_buddhist</span>
+          <div>
+            <p class="text-[12px] font-bold text-on-surface">吉祥宝聚寺 BW Monastery</p>
+            <p class="text-[10px] text-on-surface-variant">Woodlands, Singapore</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[10px] text-on-surface-variant/60 italic mt-8 leading-relaxed" data-i18n="footnote">
+        *Data reflects Lamrim class enrollment for Feb 2026. Zoom into the map to explore branch-level distribution.
+      </p>
+    </div>
+  </div>
+
+  <!-- ====== FLOATING PILL NAVBAR (Bottom Center) ====== -->
+  <div class="fixed bottom-0 left-0 right-0 z-[500] flex justify-center pb-5 opacity-0 animate-slide-up delay-600">
+    <nav class="glass-panel rounded-full shadow-[0_20px_48px_-12px_rgba(47,52,46,0.10)] flex items-center p-1.5 border border-outline-variant/[0.06]">
+      <!-- Map Tab (Active) -->
+      <button class="bg-primary text-on-primary rounded-full px-5 py-2.5 shadow-lg shadow-primary/20 flex items-center gap-2 transition-all duration-200 hover:scale-105 active:scale-95" data-tab="map">
+        <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">explore</span>
+        <span class="text-[10px] font-bold tracking-[0.12em] uppercase" data-i18n="tab_map">Map</span>
+      </button>
+      <!-- Temples Tab -->
+      <button class="text-on-surface-variant px-5 py-2.5 flex items-center gap-2 rounded-full hover:bg-surface-container-low/60 transition-all duration-200 hover:scale-105" data-tab="temples">
+        <span class="material-symbols-outlined text-lg">temple_buddhist</span>
+        <span class="text-[10px] font-bold tracking-[0.12em] uppercase" data-i18n="tab_temples">Temples</span>
+      </button>
+      <!-- Stats Tab -->
+      <button class="text-on-surface-variant px-5 py-2.5 flex items-center gap-2 rounded-full hover:bg-surface-container-low/60 transition-all duration-200 hover:scale-105" data-tab="stats">
+        <span class="material-symbols-outlined text-lg">analytics</span>
+        <span class="text-[10px] font-bold tracking-[0.12em] uppercase" data-i18n="tab_stats">Stats</span>
+      </button>
+    </nav>
+  </div>
+
+</main>
+
+<script>
+  // ====== MAP INITIALIZATION ======
+  const map = L.map('map', {
+    center: [3.2, 103.8],
+    zoom: 7,
+    zoomControl: false,
+    attributionControl: false,
+    minZoom: 5,
+    maxZoom: 16
+  });
+
+  // Elegant light tile layer
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+
+  // ====== DATA ======
+  const temples = [
+    { name: '万福寺',       nameEn: 'Ban Foo Monastery',  lat: 1.636, lng: 103.807, type: 'hq',
+      address: 'LOT 522, J102, Kampung Baru Ban Foo, 81800 Ulu Tiram, Johor' },
+    { name: '吉祥宝聚寺',   nameEn: 'BW Monastery',       lat: 1.437, lng: 103.786, type: 'international',
+      address: '1 Woodlands Drive 16, No. 1, Singapore 737764' },
+  ];
+
+  const branches = [
+    { name: 'Petaling Jaya', nameCn: '八打灵',    state: 'Selangor',      lat: 3.107, lng: 101.607, students: 984, classes: 40, contact: '陈俞璀', phone: '017-549 8681', address: '11A, Jalan SS23/15, Taman SEA, 47400 Petaling Jaya' },
+    { name: 'Tebrau',        nameCn: '地不佬',    state: 'Johor',         lat: 1.585, lng: 103.765, students: 227, classes: 18, contact: '吴月春', phone: '016-704 9921', address: '44-02, Jalan Setia 3/3, Taman Setia Indah 81100 Johor Bahru' },
+    { name: 'Klang',         nameCn: '巴生',      state: 'Selangor',      lat: 3.020, lng: 101.445, students: 155, classes: 10, contact: '洪存文', phone: '019-288 4234', address: '36B, Jalan Bayu Tinggi 2/KS 6, Taman Bayu Tinggi 2, 41200' },
+    { name: 'Kluang',        nameCn: '居銮',      state: 'Johor',         lat: 2.025, lng: 103.320, students: 137, classes: 17, contact: '涂愫絹', phone: '017-721 0782', address: 'No. 26 & 28, Jalan 3, Taman Sri Kluang, 86000' },
+    { name: 'Puchong',       nameCn: '蒲种',      state: 'Selangor',      lat: 3.000, lng: 101.620, students: 114, classes: 11, contact: '唐丽芬', phone: '012-254 6902', address: '2A-1, Jalan Bandar Dua Puluh, Pusat Bandar Puchong, 47160' },
+    { name: 'Johor Bahru',   nameCn: '新山',      state: 'Johor',         lat: 1.535, lng: 103.695, students: 109, classes: 12, contact: '蔡秀云', phone: '016-769 3311', address: '7A&9A, Jalan Mutiara 1/5, Taman Mutiara Mas, 81300 Skudai' },
+    { name: 'Muar',          nameCn: '麻坡',      state: 'Johor',         lat: 2.044, lng: 102.568, students: 107, classes: 11, contact: '黎彩蝶', phone: '012-635 1468', address: '11, 1st Floor, Jalan Perniagaan 1/1, Pusat Perniagaan, Kg. Tengah, 84000' },
+    { name: 'Cheras',        nameCn: '蕉赖',      state: 'Kuala Lumpur',  lat: 3.107, lng: 101.732, students: 99,  classes: 6,  contact: '谢秋銮', phone: '012-306 2246', address: 'Wisma AQM, 2nd Floor, No. 332 & 334, Taman Midah, 56100' },
+    { name: 'Penang',        nameCn: '槟城',      state: 'Penang',        lat: 5.330, lng: 100.300, students: 92,  classes: 10, contact: '张艾凌', phone: '012-461 5876', address: '58, 2nd Floor, Lebuh Bukit Kecil Satu, Taman Sri Nibong, 11900' },
+    { name: 'Masai',         nameCn: '马西',      state: 'Johor',         lat: 1.568, lng: 103.895, students: 88,  classes: 8,  contact: '洪婉琪', phone: '012-768 6646', address: 'No. 40, Jalan Kota 3/1, Taman Cahaya Kota Puteri, 81750' },
+    { name: 'Setapak',       nameCn: '文良港',    state: 'Kuala Lumpur',  lat: 3.195, lng: 101.715, students: 72,  classes: 5,  contact: '李米雪', phone: '016-288 0901', address: 'Suite 1-6-18, Block C, Jalan 1/50, Diamond Square, 53100' },
+    { name: 'Segamat',       nameCn: '昔加末',    state: 'Johor',         lat: 2.515, lng: 102.815, students: 65,  classes: 6,  contact: '李惠金', phone: '019-717 5252', address: '12A, Jalan Desa 1, Taman Desa, 85000' },
+    { name: 'Kepong',        nameCn: '甲洞',      state: 'Kuala Lumpur',  lat: 3.212, lng: 101.635, students: 59,  classes: 5,  contact: '陈佩诗', phone: '012-283 7327', address: 'No. 29-3, Jalan Metro Perdana Barat 1, Taman Usahawan Kepong, 52100' },
+    { name: 'Yong Peng',     nameCn: '永平',      state: 'Johor',         lat: 2.015, lng: 103.055, students: 54,  classes: 8,  contact: '林玠秀', phone: '013-715 2502', address: '2, Jalan Kota Aman 1, Taman Kota Aman, 83700' },
+    { name: 'Pantai Remis',  nameCn: '班台',      state: 'Perak',         lat: 4.455, lng: 100.640, students: 45,  classes: 2,  contact: '吴慧珍', phone: '016-448 2383', address: 'No. 3, Hala Pantai Emas 1, Taman Pantai Emas 34900' },
+    { name: 'Kulai',         nameCn: '古来',      state: 'Johor',         lat: 1.660, lng: 103.600, students: 42,  classes: 5,  contact: '蔡秀云', phone: '016-769 3311', address: '333, Jalan Kenanga 29/9, Bandar Indahpura, 81000' },
+    { name: 'Kuching',       nameCn: '古晋',      state: 'Sarawak',       lat: 1.550, lng: 110.350, students: 37,  classes: 4,  contact: '郑秀丽', phone: '012-809 8599', address: 'Ae 206, 1st Floor, Batu Kawah New Township, Jalan Batu Kawa, 93250' },
+    { name: 'Sekinchan',     nameCn: '适耕庄',    state: 'Selangor',      lat: 3.505, lng: 101.100, students: 34,  classes: 2,  contact: '卢丽娟', phone: '012-870 8233', address: '1st Floor Lot 124, Lif, Jalan Gereja, 45400' },
+    { name: 'Ipoh',          nameCn: '怡保',      state: 'Perak',         lat: 4.595, lng: 101.090, students: 33,  classes: 3,  contact: '吴建庆, 邹艳丽', phone: '012-523 2754', address: '298, Jalan Chung Ah Ming, Taman Pasir Pinji, 31650' },
+    { name: 'Taman Gaya',    nameCn: '高雅',      state: 'Johor',         lat: 1.618, lng: 103.805, students: 31,  classes: 4,  contact: '李翊祯', phone: '017-790 0428', address: '26 Jalan Gaya 24, Taman Gaya, 81800 Ulu Tiram' },
+    { name: 'Kota Tinggi',   nameCn: '哥打丁宜',  state: 'Johor',         lat: 1.738, lng: 103.898, students: 29,  classes: 4,  contact: '纪丽梅', phone: '016-422 0969', address: '21-1, Jalan Berlian Utama 1, Taman Daiman Jaya 81900' },
+    { name: 'Simpang Renggam', nameCn: '新邦令金', state: 'Johor',         lat: 1.868, lng: 103.365, students: 29,  classes: 4,  contact: '蔡福兰', phone: '012-778 8067', address: '172, Atas Jalan Putri 1, Taman Putrimas 86200 Kluang' },
+    { name: 'Labis',         nameCn: '拉美士',    state: 'Johor',         lat: 2.385, lng: 103.020, students: 27,  classes: 2,  contact: '林雅珠', phone: '019-772 6656', address: '16, 1st Floor, Jalan Segamat, 85300' },
+    { name: 'Bukit Gambir',  nameCn: '武吉甘蜜',  state: 'Johor',         lat: 2.115, lng: 102.448, students: 26,  classes: 4,  contact: '颜慧如', phone: '012-687 9152', address: '156-1, Jalan Gambir 7, Bandar Baru Gambir 84800 Ledang' },
+    { name: 'Ijok',          nameCn: '依约',      state: 'Selangor',      lat: 3.380, lng: 101.430, students: 26,  classes: 2,  contact: '黃惠敏', phone: '016-360 1630', address: '74, Pekan Ijok, Bestari 45600 Batang Berjuntai' },
+    { name: 'Rawang',        nameCn: '万挠',      state: 'Selangor',      lat: 3.322, lng: 101.577, students: 25,  classes: 2,  contact: '许凤庭', phone: '012-676 4824', address: 'Kindercode No. 79-2, Jalan Anggun City 3, 48000' },
+    { name: 'Batu Pahat',    nameCn: '峇株',      state: 'Johor',         lat: 1.855, lng: 102.933, students: 24,  classes: 4,  contact: '苏雅姿', phone: '016-781 1492', address: '45A, Jalan Mohd Akil, Kims Park Business Centre, 83000' },
+    { name: 'Setia Alam',    nameCn: '实达阿南',  state: 'Selangor',      lat: 3.107, lng: 101.445, students: 18,  classes: 2,  contact: '谢爱萍', phone: '017-374 7910', address: 'No 15, Jalan Eco Ardence C U12/36C, 40710 Shah Alam' },
+    { name: 'Perlis',        nameCn: '玻璃市',    state: 'Perlis',        lat: 6.440, lng: 100.195, students: 17,  classes: 1,  contact: '康燕燕', phone: '010-231 3017', address: 'No. 101, Jalan Jejawi Sematang, Taman Muhibbah, 02600 Arau' },
+    { name: 'Bukit Mertajam', nameCn: '大山脚',   state: 'Penang',        lat: 5.363, lng: 100.460, students: 17,  classes: 2,  contact: '杨欣忞', phone: '012-576 6268', address: 'No. 84, Ground Floor, Jalan Perniagaan, Pusat Perniagaan Alma, 14000' },
+    { name: 'Kemaman',       nameCn: '甘马挽',    state: 'Terengganu',    lat: 4.233, lng: 103.417, students: 15,  classes: 1,  contact: '黄宝琴', phone: '019-982 6698', address: '5378, Taman Idaman, Jalan Jakar, 24000' },
+    { name: 'Pengerang',     nameCn: '边佳兰',    state: 'Johor',         lat: 1.370, lng: 104.108, students: 12,  classes: 1,  contact: '纪丽梅', phone: '016-422 0969', address: '206R, Kampung Teluk Ramunia, 81600' },
+    { name: 'Taman Iskandar', nameCn: '帝雅园',   state: 'Johor',         lat: 1.490, lng: 103.750, students: 11,  classes: 2,  contact: '江慧娜', phone: '012-737 1785', address: '149A, Jalan Pasir Pelangi, Taman Iskandar, 80050 Johor Bahru' },
+    { name: 'Gelang Patah',  nameCn: '江加浦莱',  state: 'Johor',         lat: 1.450, lng: 103.640, students: 10,  classes: 1,  contact: '王心娟', phone: '012-762 3607', address: 'No 18, Jalan Medan Nusa Perintis 3, Taman Nusa Perintis 81550' },
+    { name: 'Jementah',      nameCn: '利民达',    state: 'Johor',         lat: 2.400, lng: 102.690, students: 10,  classes: 1,  contact: '李惠金', phone: '019-717 5252', address: '2, Jalan Ayu 8, Taman Molek, 85200' },
+  ];
+
+  // ====== LAYER GROUPS ======
+  // Custom cluster icon that sums student counts
+  const branchLayer = L.markerClusterGroup({
+    maxClusterRadius: 60,
+    spiderfyOnMaxZoom: true,
+    showCoverageOnHover: false,
+    zoomToBoundsOnClick: true,
+    iconCreateFunction: function(cluster) {
+      const children = cluster.getAllChildMarkers();
+      const total = children.reduce((sum, m) => sum + (m.options.studentCount || 0), 0);
+      const s = Math.min(60, Math.max(34, 20 + Math.sqrt(total) * 0.9));
+      const fontSize = total >= 1000 ? 13 : total >= 100 ? 12 : 10;
+      const glowSize = s + 16;
+      return L.divIcon({
+        html: `
+          <div style="position:relative; display:flex; align-items:center; justify-content:center; width:${glowSize}px; height:${glowSize}px;">
+            <div class="pulse-ring" style="position:absolute; width:${glowSize}px; height:${glowSize}px;"></div>
+            <div class="marker-cluster-custom" style="width:${s}px; height:${s}px; font-size:${fontSize}px; position:relative; z-index:2;">
+              ${total.toLocaleString()}
+            </div>
+          </div>
+        `,
+        className: '',
+        iconSize: [glowSize, glowSize],
+        iconAnchor: [glowSize / 2, glowSize / 2]
+      });
+    }
+  }).addTo(map);
+  const templeLayer = L.layerGroup().addTo(map);
+
+  // ====== BRANCH MARKERS (maroon circles with student count + pulse glow) ======
+  branches.forEach(b => {
+    const s = Math.min(52, Math.max(26, 16 + Math.sqrt(b.students) * 1.2));
+    const fontSize = s > 38 ? 12 : s > 30 ? 10 : 9;
+    const glowSize = s + 14;
+
+    const icon = L.divIcon({
+      html: `
+        <div style="position:relative; display:flex; flex-direction:column; align-items:center;">
+          <div class="animate-pulse-glow" style="position:absolute; width:${glowSize}px; height:${glowSize}px; border-radius:9999px; background:rgba(157,66,70,0.08); top:${-7}px; left:${-7}px;"></div>
+          <div class="cluster-marker" style="width:${s}px; height:${s}px; background:#9d4246; color:#fff7f6; font-size:${fontSize}px; position:relative; z-index:2;">
+            ${b.students}
+          </div>
+          <span style="margin-top:6px; font-family:Manrope; font-size:9px; font-weight:800; letter-spacing:0.15em; text-transform:uppercase; color:#5c605a; background:rgba(250,250,245,0.85); backdrop-filter:blur(8px); padding:2px 8px; border-radius:6px; white-space:nowrap;">
+            ${b.name}
+          </span>
+        </div>
+      `,
+      className: '',
+      iconSize: [glowSize, s + 30],
+      iconAnchor: [glowSize / 2, glowSize / 2]
+    });
+
+    L.marker([b.lat, b.lng], { icon, studentCount: b.students }).addTo(branchLayer)
+      .bindPopup(`
+        <div style="font-family:Manrope; padding:8px 4px; min-width:220px;">
+          <p style="font-size:15px; font-weight:800; color:#2f342e; margin-bottom:2px;">${b.nameCn} ${b.name}</p>
+          <p style="font-size:10px; color:#5c605a; margin-bottom:8px;">${b.state}</p>
+          <div style="display:flex; gap:16px; margin-bottom:8px;">
+            <div><p style="font-size:18px; font-weight:800; color:#9d4246;">${b.students}</p><p style="font-size:9px; color:#5c605a; text-transform:uppercase; letter-spacing:0.15em;">Students</p></div>
+            <div><p style="font-size:18px; font-weight:800; color:#545f77;">${b.classes}</p><p style="font-size:9px; color:#5c605a; text-transform:uppercase; letter-spacing:0.15em;">Classes</p></div>
+          </div>
+          <div style="border-top:1px solid rgba(175,179,172,0.15); padding-top:8px;">
+            <p style="font-size:10px; color:#5c605a; margin-bottom:3px;">${b.address}</p>
+            <p style="font-size:11px; font-weight:600; color:#2f342e;">👤 ${b.contact}</p>
+            <p style="font-size:10px; color:#5c605a;">📞 ${b.phone}</p>
+          </div>
+        </div>
+      `, { className: 'zen-popup', maxWidth: 280 });
+  });
+
+  // ====== TEMPLE MARKERS ======
+  temples.forEach(t => {
+    const bgColor = t.type === 'international' ? '#785a1a' : '#9d4246';
+    const glowColor = t.type === 'international' ? 'rgba(120,90,26,0.35)' : 'rgba(157,66,70,0.35)';
+
+    const icon = L.divIcon({
+      html: `
+        <div style="position:relative; display:flex; flex-direction:column; align-items:center;">
+          <div class="temple-marker" style="width:40px; height:40px; background:${bgColor}; box-shadow:0 0 18px 3px ${glowColor}; z-index:2;">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1; color:#fff; font-size:20px;">temple_buddhist</span>
+          </div>
+          <div style="margin-top:6px; font-family:Manrope; background:rgba(250,250,245,0.88); backdrop-filter:blur(12px); padding:3px 10px; border-radius:8px; border:1px solid rgba(175,179,172,0.08); box-shadow:0 4px 12px -4px rgba(47,52,46,0.08); white-space:nowrap;">
+            <p style="font-size:11px; font-weight:700; color:${bgColor}; letter-spacing:-0.02em;">${t.name}</p>
+          </div>
+        </div>
+      `,
+      className: '',
+      iconSize: [120, 70],
+      iconAnchor: [60, 20]
+    });
+
+    L.marker([t.lat, t.lng], { icon, zIndexOffset: 10000 }).addTo(templeLayer)
+      .bindPopup(`
+        <div style="font-family:Manrope; padding:8px 4px; min-width:180px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1; color:${bgColor}; font-size:24px;">temple_buddhist</span>
+            <div>
+              <p style="font-size:14px; font-weight:800; color:#2f342e;">${t.name}</p>
+              <p style="font-size:11px; color:#5c605a;">${t.nameEn}</p>
+            </div>
+          </div>
+        </div>
+      `, { className: 'zen-popup' });
+  });
+
+  // ====== DETAIL PANEL ======
+  function toggleDetailPanel() {
+    document.getElementById('detailPanel').classList.toggle('open');
+  }
+
+  // ====== NAV TABS ======
+  document.querySelectorAll('nav button[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav button[data-tab]').forEach(b => {
+        b.className = 'text-on-surface-variant px-5 py-2.5 flex items-center gap-2 rounded-full hover:bg-surface-container-low/60 transition-all duration-200 hover:scale-105';
+        b.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+      });
+      btn.className = 'bg-primary text-on-primary rounded-full px-5 py-2.5 shadow-lg shadow-primary/20 flex items-center gap-2 transition-all duration-200 hover:scale-105 active:scale-95';
+      btn.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
+
+      // Show/hide layers based on active tab
+      const tab = btn.dataset.tab;
+      if (tab === 'map') {
+        map.addLayer(branchLayer);
+        map.addLayer(templeLayer);
+        map.flyTo([3.2, 103.8], 7, { duration: 1 });
+      } else if (tab === 'temples') {
+        map.removeLayer(branchLayer);
+        map.addLayer(templeLayer);
+        const bounds = L.latLngBounds(temples.map(t => [t.lat, t.lng]));
+        map.flyToBounds(bounds.pad(0.4), { duration: 1 });
+      } else if (tab === 'stats') {
+        map.addLayer(branchLayer);
+        map.addLayer(templeLayer);
+        toggleDetailPanel();
+      }
+    });
+  });
+
+  // ====== LAYER TOGGLE (satellite vs. light) ======
+  let isSatellite = false;
+  let currentTileLayer = null;
+  const lightTiles = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  const darkTiles = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+  document.getElementById('layerToggle').addEventListener('click', () => {
+    isSatellite = !isSatellite;
+    map.eachLayer(layer => { if (layer instanceof L.TileLayer) map.removeLayer(layer); });
+    L.tileLayer(isSatellite ? darkTiles : lightTiles, { subdomains: 'abcd', maxZoom: 19 }).addTo(map);
+
+    // Update the leaflet tile filter for dark mode
+    const style = document.querySelector('.leaflet-tile')?.style;
+    if (isSatellite) {
+      document.querySelector('html').classList.add('dark-map');
+    } else {
+      document.querySelector('html').classList.remove('dark-map');
+    }
+  });
+
+  // ====== SEARCH ======
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    const match = [...branches, ...temples].find(item =>
+      (item.name || '').toLowerCase().includes(q) ||
+      (item.nameCn || '').toLowerCase().includes(q) ||
+      (item.nameEn || '').toLowerCase().includes(q) ||
+      (item.contact || '').toLowerCase().includes(q)
+    );
+    if (match) {
+      map.flyTo([match.lat, match.lng], 11, { duration: 1.2 });
+    }
+  });
+
+  // ====== i18n TRANSLATION SYSTEM ======
+  let currentLang = 'en';
+
+  const i18n = {
+    en: {
+      search_placeholder: 'Search nearby learning centers...',
+      legend_centers: 'Learning Centers',
+      legend_temples: 'Temples',
+      active_students: 'Active Students',
+      others: 'Others',
+      view_report: 'View Detailed Report',
+      detail_title: 'Detailed Report',
+      students: 'Students',
+      eight_states: '8 States',
+      branches: 'Branches',
+      classes_count: '221 Classes',
+      by_state: 'By State',
+      branches_7: '7 branches',
+      branches_18: '18 branches',
+      branches_3: '3 branches',
+      branches_2a: '2 branches',
+      branches_2b: '2 branches',
+      branches_1a: '1 branch',
+      branches_1b: '1 branch',
+      branches_1c: '1 branch',
+      assoc_temples: 'Associated Temples',
+      footnote: '*Data reflects Lamrim class enrollment for Feb 2026. Zoom into the map to explore branch-level distribution.',
+      tab_map: 'Map',
+      tab_temples: 'Temples',
+      tab_stats: 'Stats',
+      tab_profile: 'Profile',
+    },
+    zh: {
+      search_placeholder: '寻找附近的学堂...',
+      legend_centers: '学习中心',
+      legend_temples: '寺院',
+      active_students: '在籍学员',
+      others: '其他',
+      view_report: '查看详情报告',
+      detail_title: '详情报告',
+      students: '学员',
+      eight_states: '8 个州属',
+      branches: '教室',
+      classes_count: '221 个班级',
+      by_state: '按州属',
+      branches_7: '7 个教室',
+      branches_18: '18 个教室',
+      branches_3: '3 个教室',
+      branches_2a: '2 个教室',
+      branches_2b: '2 个教室',
+      branches_1a: '1 个教室',
+      branches_1b: '1 个教室',
+      branches_1c: '1 个教室',
+      assoc_temples: '关联寺院',
+      footnote: '*数据反映2026年2月广论班招生情况。缩放地图以查看各教室分布。',
+      tab_map: '地图',
+      tab_temples: '寺院',
+      tab_stats: '统计',
+      tab_profile: '个人',
+    }
+  };
+
+  function applyLang(lang) {
+    const strings = i18n[lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (strings[key]) el.textContent = strings[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (strings[key]) el.placeholder = strings[key];
+    });
+    document.getElementById('langLabel').textContent = lang === 'en' ? '中文' : 'EN';
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'en' ? 'zh' : 'en';
+    applyLang(currentLang);
+  }
+
+  // Start in English
+  applyLang('en');
+</script>
+</body>
+</html>
