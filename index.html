@@ -255,6 +255,10 @@
     <button onclick="map.setView([3.5, 103.5], 7)" class="w-10 h-10 glass-panel rounded-xl flex items-center justify-center text-on-surface-variant shadow-lg hover:text-primary hover:scale-105 transition-all active:scale-95">
       <span class="material-symbols-outlined text-xl">center_focus_strong</span>
     </button>
+    <div class="h-px w-5 bg-outline-variant/20 mx-auto my-0.5"></div>
+    <button id="fullscreenBtn" onclick="toggleFullscreen()" class="w-10 h-10 glass-panel rounded-xl flex items-center justify-center text-on-surface-variant shadow-lg hover:text-primary hover:scale-105 transition-all active:scale-95">
+      <span class="material-symbols-outlined text-xl">fullscreen</span>
+    </button>
   </div>
 
   <!-- ====== ANALYTICS CARD (Bottom Left) ====== -->
@@ -263,7 +267,7 @@
       <!-- Header -->
       <div class="flex justify-between items-start mb-5">
         <div>
-          <h2 class="text-on-surface font-extrabold text-3xl tracking-[-0.04em] leading-none">2,880</h2>
+          <h2 class="text-on-surface font-extrabold text-3xl tracking-[-0.04em] leading-none">9,294</h2>
           <p class="text-on-surface-variant text-[10px] font-semibold uppercase tracking-[0.15em] mt-1" data-i18n="active_students">Active Students</p>
         </div>
         <div class="bg-primary/8 text-primary p-2.5 rounded-full">
@@ -279,10 +283,22 @@
               <div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
               <span class="text-[11px] font-semibold text-on-surface">Selangor</span>
             </div>
-            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">1,356</span>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">1,374</span>
           </div>
           <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
-            <div class="bg-primary h-full rounded-full animate-grow" style="width: 47%"></div>
+            <div class="bg-primary h-full rounded-full animate-grow" style="width: 15%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
+              <span class="text-[11px] font-semibold text-on-surface" data-i18n="singapore">Singapore</span>
+            </div>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">5,734</span>
+          </div>
+          <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
+            <div class="bg-tertiary h-full rounded-full animate-grow delay-100" style="width: 62%"></div>
           </div>
         </div>
         <div>
@@ -291,34 +307,22 @@
               <div class="w-1.5 h-1.5 rounded-full bg-primary-dim"></div>
               <span class="text-[11px] font-semibold text-on-surface">Johor</span>
             </div>
-            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">1,038</span>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">1,202</span>
           </div>
           <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
-            <div class="bg-primary-dim h-full rounded-full animate-grow delay-100" style="width: 36%"></div>
+            <div class="bg-primary-dim h-full rounded-full animate-grow delay-200" style="width: 13%"></div>
           </div>
         </div>
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center gap-2">
               <div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
-              <span class="text-[11px] font-semibold text-on-surface">Kuala Lumpur</span>
-            </div>
-            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">230</span>
-          </div>
-          <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
-            <div class="bg-secondary h-full rounded-full animate-grow delay-200" style="width: 8%"></div>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="flex items-center gap-2">
-              <div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
               <span class="text-[11px] font-semibold text-on-surface" data-i18n="others">Others</span>
             </div>
-            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">256</span>
+            <span class="text-[11px] font-extrabold text-on-surface tabular-nums">984</span>
           </div>
           <div class="w-full bg-surface-container-high/60 h-[5px] rounded-full overflow-hidden">
-            <div class="bg-tertiary h-full rounded-full animate-grow delay-300" style="width: 9%"></div>
+            <div class="bg-secondary h-full rounded-full animate-grow delay-300" style="width: 11%"></div>
           </div>
         </div>
       </div>
@@ -364,13 +368,13 @@
       <div class="grid grid-cols-2 gap-3 mb-8">
         <div class="bg-surface-container-low/60 rounded-2xl p-4">
           <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant mb-1" data-i18n="students">Students</p>
-          <p class="text-2xl font-extrabold text-primary tracking-tighter">2,880</p>
-          <p class="text-[10px] text-on-surface-variant mt-0.5" data-i18n="eight_states">8 States</p>
+          <p class="text-2xl font-extrabold text-primary tracking-tighter">9,294</p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5" data-i18n="eleven_regions">MY & SG</p>
         </div>
         <div class="bg-surface-container-low/60 rounded-2xl p-4">
           <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant mb-1" data-i18n="branches">Branches</p>
-          <p class="text-2xl font-extrabold text-tertiary tracking-tighter">35</p>
-          <p class="text-[10px] text-on-surface-variant mt-0.5" data-i18n="classes_count">221 Classes</p>
+          <p class="text-2xl font-extrabold text-tertiary tracking-tighter">38</p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5" data-i18n="classes_count">263 Classes</p>
         </div>
       </div>
 
@@ -379,57 +383,78 @@
       <div class="space-y-3 mb-8">
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">1</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Selangor</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_7">7 branches</p></div>
+            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">1</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Singapore</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_sg">吉祥宝聚寺</p></div>
           </div>
-          <span class="text-sm font-extrabold text-on-surface tabular-nums">1,356</span>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">5,734</span>
         </div>
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">2</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Johor</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_18">18 branches</p></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Selangor</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_sel">7 branches</p></div>
           </div>
-          <span class="text-sm font-extrabold text-on-surface tabular-nums">1,038</span>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">1,374</span>
         </div>
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">3</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Kuala Lumpur</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_3">3 branches</p></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Johor</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_jhr">19 branches</p></div>
           </div>
-          <span class="text-sm font-extrabold text-on-surface tabular-nums">230</span>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">1,202</span>
         </div>
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">4</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Penang</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_2a">2 branches</p></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Pahang</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_phg">1 branch</p></div>
           </div>
-          <span class="text-sm font-extrabold text-on-surface tabular-nums">109</span>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">247</span>
         </div>
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">5</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Perak</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_2b">2 branches</p></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Melaka</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_mlk">1 branch</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">244</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">6</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Kuala Lumpur</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_kl">3 branches</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">238</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">7</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Penang</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_png">2 branches</p></div>
+          </div>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">107</span>
+        </div>
+        <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-primary">8</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Perak</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_prk">2 branches</p></div>
           </div>
           <span class="text-sm font-extrabold text-on-surface tabular-nums">78</span>
         </div>
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">6</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Sarawak</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_1a">1 branch</p></div>
+            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">9</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Sarawak</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_swk">1 branch</p></div>
           </div>
-          <span class="text-sm font-extrabold text-on-surface tabular-nums">37</span>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">39</span>
         </div>
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">7</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Perlis</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_1b">1 branch</p></div>
+            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">10</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Perlis</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_pls">1 branch</p></div>
           </div>
-          <span class="text-sm font-extrabold text-on-surface tabular-nums">17</span>
+          <span class="text-sm font-extrabold text-on-surface tabular-nums">16</span>
         </div>
         <div class="flex items-center justify-between bg-surface-container-low/40 rounded-xl px-4 py-3">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">8</span></div>
-            <div><p class="text-[12px] font-bold text-on-surface">Terengganu</p><p class="text-[10px] text-on-surface-variant" data-i18n="branches_1c">1 branch</p></div>
+            <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center"><span class="text-[11px] font-extrabold text-tertiary">11</span></div>
+            <div><p class="text-[12px] font-bold text-on-surface">Terengganu</p><p class="text-[10px] text-on-surface-variant" data-i18n="br_trg">1 branch</p></div>
           </div>
           <span class="text-sm font-extrabold text-on-surface tabular-nums">15</span>
         </div>
@@ -509,41 +534,45 @@
   ];
 
   const branches = [
-    { name: 'Petaling Jaya', nameCn: '八打灵',    state: 'Selangor',      lat: 3.107, lng: 101.607, students: 984, classes: 40, contact: '陈俞璀', phone: '017-549 8681', address: '11A, Jalan SS23/15, Taman SEA, 47400 Petaling Jaya' },
-    { name: 'Tebrau',        nameCn: '地不佬',    state: 'Johor',         lat: 1.585, lng: 103.765, students: 227, classes: 18, contact: '吴月春', phone: '016-704 9921', address: '44-02, Jalan Setia 3/3, Taman Setia Indah 81100 Johor Bahru' },
-    { name: 'Klang',         nameCn: '巴生',      state: 'Selangor',      lat: 3.020, lng: 101.445, students: 155, classes: 10, contact: '洪存文', phone: '019-288 4234', address: '36B, Jalan Bayu Tinggi 2/KS 6, Taman Bayu Tinggi 2, 41200' },
-    { name: 'Kluang',        nameCn: '居銮',      state: 'Johor',         lat: 2.025, lng: 103.320, students: 137, classes: 17, contact: '涂愫絹', phone: '017-721 0782', address: 'No. 26 & 28, Jalan 3, Taman Sri Kluang, 86000' },
-    { name: 'Puchong',       nameCn: '蒲种',      state: 'Selangor',      lat: 3.000, lng: 101.620, students: 114, classes: 11, contact: '唐丽芬', phone: '012-254 6902', address: '2A-1, Jalan Bandar Dua Puluh, Pusat Bandar Puchong, 47160' },
-    { name: 'Johor Bahru',   nameCn: '新山',      state: 'Johor',         lat: 1.535, lng: 103.695, students: 109, classes: 12, contact: '蔡秀云', phone: '016-769 3311', address: '7A&9A, Jalan Mutiara 1/5, Taman Mutiara Mas, 81300 Skudai' },
-    { name: 'Muar',          nameCn: '麻坡',      state: 'Johor',         lat: 2.044, lng: 102.568, students: 107, classes: 11, contact: '黎彩蝶', phone: '012-635 1468', address: '11, 1st Floor, Jalan Perniagaan 1/1, Pusat Perniagaan, Kg. Tengah, 84000' },
-    { name: 'Cheras',        nameCn: '蕉赖',      state: 'Kuala Lumpur',  lat: 3.107, lng: 101.732, students: 99,  classes: 6,  contact: '谢秋銮', phone: '012-306 2246', address: 'Wisma AQM, 2nd Floor, No. 332 & 334, Taman Midah, 56100' },
-    { name: 'Penang',        nameCn: '槟城',      state: 'Penang',        lat: 5.330, lng: 100.300, students: 92,  classes: 10, contact: '张艾凌', phone: '012-461 5876', address: '58, 2nd Floor, Lebuh Bukit Kecil Satu, Taman Sri Nibong, 11900' },
-    { name: 'Masai',         nameCn: '马西',      state: 'Johor',         lat: 1.568, lng: 103.895, students: 88,  classes: 8,  contact: '洪婉琪', phone: '012-768 6646', address: 'No. 40, Jalan Kota 3/1, Taman Cahaya Kota Puteri, 81750' },
-    { name: 'Setapak',       nameCn: '文良港',    state: 'Kuala Lumpur',  lat: 3.195, lng: 101.715, students: 72,  classes: 5,  contact: '李米雪', phone: '016-288 0901', address: 'Suite 1-6-18, Block C, Jalan 1/50, Diamond Square, 53100' },
-    { name: 'Segamat',       nameCn: '昔加末',    state: 'Johor',         lat: 2.515, lng: 102.815, students: 65,  classes: 6,  contact: '李惠金', phone: '019-717 5252', address: '12A, Jalan Desa 1, Taman Desa, 85000' },
-    { name: 'Kepong',        nameCn: '甲洞',      state: 'Kuala Lumpur',  lat: 3.212, lng: 101.635, students: 59,  classes: 5,  contact: '陈佩诗', phone: '012-283 7327', address: 'No. 29-3, Jalan Metro Perdana Barat 1, Taman Usahawan Kepong, 52100' },
-    { name: 'Yong Peng',     nameCn: '永平',      state: 'Johor',         lat: 2.015, lng: 103.055, students: 54,  classes: 8,  contact: '林玠秀', phone: '013-715 2502', address: '2, Jalan Kota Aman 1, Taman Kota Aman, 83700' },
-    { name: 'Pantai Remis',  nameCn: '班台',      state: 'Perak',         lat: 4.455, lng: 100.640, students: 45,  classes: 2,  contact: '吴慧珍', phone: '016-448 2383', address: 'No. 3, Hala Pantai Emas 1, Taman Pantai Emas 34900' },
-    { name: 'Kulai',         nameCn: '古来',      state: 'Johor',         lat: 1.660, lng: 103.600, students: 42,  classes: 5,  contact: '蔡秀云', phone: '016-769 3311', address: '333, Jalan Kenanga 29/9, Bandar Indahpura, 81000' },
-    { name: 'Kuching',       nameCn: '古晋',      state: 'Sarawak',       lat: 1.550, lng: 110.350, students: 37,  classes: 4,  contact: '郑秀丽', phone: '012-809 8599', address: 'Ae 206, 1st Floor, Batu Kawah New Township, Jalan Batu Kawa, 93250' },
-    { name: 'Sekinchan',     nameCn: '适耕庄',    state: 'Selangor',      lat: 3.505, lng: 101.100, students: 34,  classes: 2,  contact: '卢丽娟', phone: '012-870 8233', address: '1st Floor Lot 124, Lif, Jalan Gereja, 45400' },
-    { name: 'Ipoh',          nameCn: '怡保',      state: 'Perak',         lat: 4.595, lng: 101.090, students: 33,  classes: 3,  contact: '吴建庆, 邹艳丽', phone: '012-523 2754', address: '298, Jalan Chung Ah Ming, Taman Pasir Pinji, 31650' },
-    { name: 'Taman Gaya',    nameCn: '高雅',      state: 'Johor',         lat: 1.618, lng: 103.805, students: 31,  classes: 4,  contact: '李翊祯', phone: '017-790 0428', address: '26 Jalan Gaya 24, Taman Gaya, 81800 Ulu Tiram' },
-    { name: 'Kota Tinggi',   nameCn: '哥打丁宜',  state: 'Johor',         lat: 1.738, lng: 103.898, students: 29,  classes: 4,  contact: '纪丽梅', phone: '016-422 0969', address: '21-1, Jalan Berlian Utama 1, Taman Daiman Jaya 81900' },
-    { name: 'Simpang Renggam', nameCn: '新邦令金', state: 'Johor',         lat: 1.868, lng: 103.365, students: 29,  classes: 4,  contact: '蔡福兰', phone: '012-778 8067', address: '172, Atas Jalan Putri 1, Taman Putrimas 86200 Kluang' },
-    { name: 'Labis',         nameCn: '拉美士',    state: 'Johor',         lat: 2.385, lng: 103.020, students: 27,  classes: 2,  contact: '林雅珠', phone: '019-772 6656', address: '16, 1st Floor, Jalan Segamat, 85300' },
-    { name: 'Bukit Gambir',  nameCn: '武吉甘蜜',  state: 'Johor',         lat: 2.115, lng: 102.448, students: 26,  classes: 4,  contact: '颜慧如', phone: '012-687 9152', address: '156-1, Jalan Gambir 7, Bandar Baru Gambir 84800 Ledang' },
-    { name: 'Ijok',          nameCn: '依约',      state: 'Selangor',      lat: 3.380, lng: 101.430, students: 26,  classes: 2,  contact: '黃惠敏', phone: '016-360 1630', address: '74, Pekan Ijok, Bestari 45600 Batang Berjuntai' },
-    { name: 'Rawang',        nameCn: '万挠',      state: 'Selangor',      lat: 3.322, lng: 101.577, students: 25,  classes: 2,  contact: '许凤庭', phone: '012-676 4824', address: 'Kindercode No. 79-2, Jalan Anggun City 3, 48000' },
-    { name: 'Batu Pahat',    nameCn: '峇株',      state: 'Johor',         lat: 1.855, lng: 102.933, students: 24,  classes: 4,  contact: '苏雅姿', phone: '016-781 1492', address: '45A, Jalan Mohd Akil, Kims Park Business Centre, 83000' },
-    { name: 'Setia Alam',    nameCn: '实达阿南',  state: 'Selangor',      lat: 3.107, lng: 101.445, students: 18,  classes: 2,  contact: '谢爱萍', phone: '017-374 7910', address: 'No 15, Jalan Eco Ardence C U12/36C, 40710 Shah Alam' },
-    { name: 'Perlis',        nameCn: '玻璃市',    state: 'Perlis',        lat: 6.440, lng: 100.195, students: 17,  classes: 1,  contact: '康燕燕', phone: '010-231 3017', address: 'No. 101, Jalan Jejawi Sematang, Taman Muhibbah, 02600 Arau' },
-    { name: 'Bukit Mertajam', nameCn: '大山脚',   state: 'Penang',        lat: 5.363, lng: 100.460, students: 17,  classes: 2,  contact: '杨欣忞', phone: '012-576 6268', address: 'No. 84, Ground Floor, Jalan Perniagaan, Pusat Perniagaan Alma, 14000' },
-    { name: 'Kemaman',       nameCn: '甘马挽',    state: 'Terengganu',    lat: 4.233, lng: 103.417, students: 15,  classes: 1,  contact: '黄宝琴', phone: '019-982 6698', address: '5378, Taman Idaman, Jalan Jakar, 24000' },
-    { name: 'Pengerang',     nameCn: '边佳兰',    state: 'Johor',         lat: 1.370, lng: 104.108, students: 12,  classes: 1,  contact: '纪丽梅', phone: '016-422 0969', address: '206R, Kampung Teluk Ramunia, 81600' },
-    { name: 'Taman Iskandar', nameCn: '帝雅园',   state: 'Johor',         lat: 1.490, lng: 103.750, students: 11,  classes: 2,  contact: '江慧娜', phone: '012-737 1785', address: '149A, Jalan Pasir Pelangi, Taman Iskandar, 80050 Johor Bahru' },
-    { name: 'Gelang Patah',  nameCn: '江加浦莱',  state: 'Johor',         lat: 1.450, lng: 103.640, students: 10,  classes: 1,  contact: '王心娟', phone: '012-762 3607', address: 'No 18, Jalan Medan Nusa Perintis 3, Taman Nusa Perintis 81550' },
-    { name: 'Jementah',      nameCn: '利民达',    state: 'Johor',         lat: 2.400, lng: 102.690, students: 10,  classes: 1,  contact: '李惠金', phone: '019-717 5252', address: '2, Jalan Ayu 8, Taman Molek, 85200' },
+    { name: 'Petaling Jaya', nameCn: '八打灵',    state: 'Selangor',      lat: 3.107, lng: 101.607, students: 999,  classes: 41, contact: '陈俞璀', phone: '017-549 8681', address: '11A, Jalan SS23/15, Taman SEA, 47400 Petaling Jaya, Selangor' },
+    { name: 'Temerloh',      nameCn: '淡马鲁',    state: 'Pahang',        lat: 3.450, lng: 102.420, students: 247,  classes: 6,  contact: '钟影虹', phone: '012-986 1234', address: 'No. 17, Ground Floor, Jalan Bahagia 31, Taman Bahagia, 28000 Temerloh, Pahang' },
+    { name: 'Melaka',        nameCn: '马六甲',    state: 'Melaka',        lat: 2.200, lng: 102.250, students: 244,  classes: 18, contact: '马如萍', phone: '017-332 8698', address: 'A4, Jalan PPP 2, Plaza Pandan Perdana, Off Jalan Pokok Mangga 75250 Melaka' },
+    { name: 'Tebrau',        nameCn: '地不佬',    state: 'Johor',         lat: 1.585, lng: 103.765, students: 229,  classes: 18, contact: '吴月春', phone: '016-704 9921', address: '42, Jalan Setia 3/3, Taman Setia Indah 81100 Johor Bahru, Johor' },
+    { name: 'Pekan Nanas',   nameCn: '北干那那',  state: 'Johor',         lat: 1.502, lng: 103.575, students: 156,  classes: 18, contact: '王明珠', phone: '014-773 4405', address: 'No. 85, 86, Jalan Utama 3, Taman Utama, 81500 Pontian, Johor' },
+    { name: 'Klang',         nameCn: '巴生',      state: 'Selangor',      lat: 3.020, lng: 101.445, students: 154,  classes: 10, contact: '洪存文', phone: '019-288 4234', address: 'No. 36, Jalan Bayu Tinggi 2/KS6, Taman Bayu Tinggi, 41200 Klang, Selangor' },
+    { name: 'Kluang',        nameCn: '居銮',      state: 'Johor',         lat: 2.025, lng: 103.320, students: 138,  classes: 17, contact: '涂愫絹', phone: '017-721 0782', address: 'No. 26 & 28, Jalan 3, Taman Sri Kluang, 86000 Kluang, Johor' },
+    { name: 'Puchong',       nameCn: '蒲种',      state: 'Selangor',      lat: 3.000, lng: 101.620, students: 118,  classes: 11, contact: '唐丽芬', phone: '012-254 6902', address: '2A-1, Jalan Bandar Dua Puluh, Pusat Bandar Puchong, 47160 Puchong, Selangor' },
+    { name: 'Muar',          nameCn: '麻坡',      state: 'Johor',         lat: 2.044, lng: 102.568, students: 110,  classes: 11, contact: '黎彩蝶', phone: '012-635 1468', address: '11, 1st Floor, Jalan Perniagaan 1/1, Pusat Perniagaan, Kg. Tengah, 84000 Muar, Johor' },
+    { name: 'Johor Bahru',   nameCn: '新山',      state: 'Johor',         lat: 1.535, lng: 103.695, students: 109,  classes: 12, contact: '蔡秀云', phone: '016-769 3311', address: '7A&9A, Jalan Mutiara 1/5, Taman Mutiara Mas, 81300 Skudai, Johor' },
+    { name: 'Cheras',        nameCn: '蕉赖',      state: 'Kuala Lumpur',  lat: 3.107, lng: 101.732, students: 106,  classes: 6,  contact: '谢秋銮', phone: '012-306 2246', address: 'Wisma AQM, 2nd Floor, No. 332 & 334, Taman Midah, 56100 Kuala Lumpur' },
+    { name: 'Penang',        nameCn: '槟城',      state: 'Penang',        lat: 5.330, lng: 100.300, students: 90,   classes: 10, contact: '张艾凌', phone: '012-461 5876', address: '58, 2nd Floor, Lebuh Bukit Kecil Satu, Taman Sri Nibong, 11900 Pulau Pinang' },
+    { name: 'Masai',         nameCn: '马西',      state: 'Johor',         lat: 1.568, lng: 103.895, students: 89,   classes: 8,  contact: '洪婉琪', phone: '012-768 6646', address: 'No. 40, Jalan Kota 3/1, Taman Cahaya Kota Puteri, 81750 Masai, Johor' },
+    { name: 'Setapak',       nameCn: '文良港',    state: 'Kuala Lumpur',  lat: 3.195, lng: 101.715, students: 73,   classes: 5,  contact: '李米雪', phone: '016-288 0901', address: 'Suite 1-6-18, Block C, Jalan 1/50, Diamond Square Business Centre, 53100 Kuala Lumpur' },
+    { name: 'Segamat',       nameCn: '昔加末',    state: 'Johor',         lat: 2.515, lng: 102.815, students: 65,   classes: 6,  contact: '李惠金', phone: '019-717 5252', address: '49-C, Tingkat Atas, Jalan Genuang, Kampung Abdullah, 85000 Segamat, Johor' },
+    { name: 'Kepong',        nameCn: '甲洞',      state: 'Kuala Lumpur',  lat: 3.212, lng: 101.635, students: 59,   classes: 5,  contact: '陈佩诗', phone: '012-283 7327', address: 'No. 29-3, Jalan Metro Perdana Barat 1, Taman Usahawan Kepong, 52100 Kuala Lumpur' },
+    { name: 'Yong Peng',     nameCn: '永平',      state: 'Johor',         lat: 2.015, lng: 103.055, students: 54,   classes: 8,  contact: '林玠秀', phone: '013-715 2502', address: '2, Jalan Kota Aman 1, Taman Kota Aman, 83700 Yong Peng, Johor' },
+    { name: 'Pantai Remis',  nameCn: '班台',      state: 'Perak',         lat: 4.455, lng: 100.640, students: 45,   classes: 2,  contact: '吴慧珍', phone: '016-448 2383', address: 'No. 3, Hala Pantai Emas 1, Taman Pantai Emas 34900 Pantai Remis, Perak' },
+    { name: 'Kulai',         nameCn: '古来',      state: 'Johor',         lat: 1.660, lng: 103.600, students: 42,   classes: 5,  contact: '蔡秀云', phone: '016-769 3311', address: '333, Jalan Kenanga 29/9, Bandar Indahpura, 81000 Kulai, Johor' },
+    { name: 'Kuching',       nameCn: '古晋',      state: 'Sarawak',       lat: 1.550, lng: 110.350, students: 39,   classes: 4,  contact: '郑秀丽', phone: '012-809 8599', address: 'Ae 206, 1st Floor, Batu Kawah New Township, Jalan Batu Kawa, 93250 Kuching, Sarawak' },
+    { name: 'Sekinchan',     nameCn: '适耕庄',    state: 'Selangor',      lat: 3.505, lng: 101.100, students: 34,   classes: 2,  contact: '卢丽娟', phone: '012-870 8233', address: '1st Floor Lot 124, Lif, Jalan Gereja, 45400 Sekinchan, Selangor' },
+    { name: 'Ipoh',          nameCn: '怡保',      state: 'Perak',         lat: 4.595, lng: 101.090, students: 33,   classes: 3,  contact: '吴建庆', phone: '012-523 2754', address: '298, Jalan Chung Ah Ming, Taman Pasir Pinji, 31650 Ipoh, Perak' },
+    { name: 'Taman Gaya',    nameCn: '高雅',      state: 'Johor',         lat: 1.618, lng: 103.805, students: 31,   classes: 4,  contact: '李翊祯', phone: '017-790 0428', address: '26 Jalan Gaya 24, Taman Gaya, 81800 Ulu Tiram, Johor' },
+    { name: 'Kota Tinggi',   nameCn: '哥打丁宜',  state: 'Johor',         lat: 1.738, lng: 103.898, students: 29,   classes: 4,  contact: '纪丽梅', phone: '016-422 0969', address: '21-1, Jalan Berlian Utama 1, Taman Daiman Jaya 81900 Kota Tinggi, Johor' },
+    { name: 'Simpang Renggam', nameCn: '新邦令金', state: 'Johor',         lat: 1.868, lng: 103.365, students: 29,   classes: 4,  contact: '蔡福兰', phone: '012-778 8067', address: '172, Atas Jalan Putri 1, Taman Putrimas 86200 Simpang Renggam, Johor' },
+    { name: 'Labis',         nameCn: '拉美士',    state: 'Johor',         lat: 2.385, lng: 103.020, students: 27,   classes: 2,  contact: '林雅珠', phone: '019-772 6656', address: '16, 1st Floor, Jalan Segamat, 85300 Labis, Johor' },
+    { name: 'Bukit Gambir',  nameCn: '武吉甘蜜',  state: 'Johor',         lat: 2.115, lng: 102.448, students: 26,   classes: 4,  contact: '颜慧如', phone: '012-687 9152', address: '156-1, Jalan Gambir 7, Bandar Baru Gambir 84800 Ledang, Johor' },
+    { name: 'Ijok',          nameCn: '依约',      state: 'Selangor',      lat: 3.380, lng: 101.430, students: 26,   classes: 2,  contact: '黃惠敏', phone: '016-360 1630', address: '74, Pekan Ijok, Bestari 45600 Batang Berjuntai, Selangor' },
+    { name: 'Rawang',        nameCn: '万挠',      state: 'Selangor',      lat: 3.322, lng: 101.577, students: 25,   classes: 2,  contact: '许凤庭', phone: '012-676 4824', address: 'Kindercode No. 79-2, Jalan Anggun City 3, 48000 Rawang, Selangor' },
+    { name: 'Batu Pahat',    nameCn: '峇株',      state: 'Johor',         lat: 1.855, lng: 102.933, students: 25,   classes: 4,  contact: '苏雅姿', phone: '016-781 1492', address: '45A, Jalan Mohd Akil, Kims Park Business Centre, 83000 Batu Pahat, Johor' },
+    { name: 'Setia Alam',    nameCn: '实达阿南',  state: 'Selangor',      lat: 3.107, lng: 101.445, students: 18,   classes: 2,  contact: '谢爱萍', phone: '017-374 7910', address: 'No 15, Jalan Eco Ardence C U12/36C, 40710 Shah Alam, Selangor' },
+    { name: 'Bukit Mertajam', nameCn: '大山脚',   state: 'Penang',        lat: 5.363, lng: 100.460, students: 17,   classes: 2,  contact: '杨欣忞', phone: '012-576 6268', address: 'No. 84, Ground Floor, Jalan Perniagaan, Pusat Perniagaan Alma, 14000 Bukit Mertajam, Penang' },
+    { name: 'Perlis',        nameCn: '玻璃市',    state: 'Perlis',        lat: 6.440, lng: 100.195, students: 16,   classes: 1,  contact: '康燕燕', phone: '010-231 3017', address: 'No. 101, Jalan Jejawi Sematang, Taman Muhibbah, 02600 Arau, Perlis' },
+    { name: 'Kemaman',       nameCn: '甘马挽',    state: 'Terengganu',    lat: 4.233, lng: 103.417, students: 15,   classes: 1,  contact: '黄宝琴', phone: '019-982 6698', address: '5378, Jalan Jakar, Taman Idaman 24000 Kemaman, Terengganu' },
+    { name: 'Pengerang',     nameCn: '边佳兰',    state: 'Johor',         lat: 1.370, lng: 104.108, students: 12,   classes: 1,  contact: '谢思中', phone: '+65 8113 5718', address: '206R, Kampung Teluk Ramunia, 81600 Pengerang, Johor' },
+    { name: 'Taman Iskandar', nameCn: '帝雅园',   state: 'Johor',         lat: 1.490, lng: 103.750, students: 11,   classes: 2,  contact: '江慧娜', phone: '012-737 1785', address: '149A, Jalan Pasir Pelangi, Taman Iskandar, 80050 Johor Bahru, Johor' },
+    { name: 'Jementah',      nameCn: '利民达',    state: 'Johor',         lat: 2.400, lng: 102.690, students: 10,   classes: 1,  contact: '李惠金', phone: '019-717 5252', address: '2, Jalan Ayu 8, Taman Molek, 85200 Jementah, Johor' },
+    { name: 'Gelang Patah',  nameCn: '江加浦莱',  state: 'Johor',         lat: 1.450, lng: 103.640, students: 10,   classes: 1,  contact: '王心娟', phone: '012-762 3607', address: 'No 18, Jalan Medan Nusa Perintis 3, Taman Nusa Perintis 81550 Gelang Patah, Johor' },
+    { name: 'BW Monastery',  nameCn: '吉祥宝聚寺', state: 'Singapore',   lat: 1.437, lng: 103.786, students: 5734, classes: 0,  contact: '吉祥宝聚寺', phone: '-', address: '1 Woodlands Drive 16, No. 1, Singapore 737764' },
   ];
 
   // ====== LAYER GROUPS ======
@@ -733,18 +762,14 @@
       view_report: 'View Detailed Report',
       detail_title: 'Detailed Report',
       students: 'Students',
-      eight_states: '8 States',
+      eleven_regions: 'MY & SG',
+      singapore: 'Singapore',
       branches: 'Branches',
-      classes_count: '221 Classes',
-      by_state: 'By State',
-      branches_7: '7 branches',
-      branches_18: '18 branches',
-      branches_3: '3 branches',
-      branches_2a: '2 branches',
-      branches_2b: '2 branches',
-      branches_1a: '1 branch',
-      branches_1b: '1 branch',
-      branches_1c: '1 branch',
+      classes_count: '263 Classes',
+      by_state: 'By Region',
+      br_sg: 'BW Monastery', br_sel: '7 branches', br_jhr: '19 branches', br_phg: '1 branch', br_mlk: '1 branch',
+      br_kl: '3 branches', br_png: '2 branches', br_prk: '2 branches',
+      br_swk: '1 branch', br_pls: '1 branch', br_trg: '1 branch',
       assoc_temples: 'Associated Temples',
       footnote: '*Data reflects Lamrim class enrollment for Feb 2026. Zoom into the map to explore branch-level distribution.',
       tab_map: 'Map',
@@ -761,18 +786,14 @@
       view_report: '查看详情报告',
       detail_title: '详情报告',
       students: '学员',
-      eight_states: '8 个州属',
+      eleven_regions: '马新两国',
+      singapore: '新加坡',
       branches: '教室',
-      classes_count: '221 个班级',
-      by_state: '按州属',
-      branches_7: '7 个教室',
-      branches_18: '18 个教室',
-      branches_3: '3 个教室',
-      branches_2a: '2 个教室',
-      branches_2b: '2 个教室',
-      branches_1a: '1 个教室',
-      branches_1b: '1 个教室',
-      branches_1c: '1 个教室',
+      classes_count: '263 个班级',
+      by_state: '按地区',
+      br_sg: '吉祥宝聚寺', br_sel: '7 个教室', br_jhr: '19 个教室', br_phg: '1 个教室', br_mlk: '1 个教室',
+      br_kl: '3 个教室', br_png: '2 个教室', br_prk: '2 个教室',
+      br_swk: '1 个教室', br_pls: '1 个教室', br_trg: '1 个教室',
       assoc_temples: '关联寺院',
       footnote: '*数据反映2026年2月广论班招生情况。缩放地图以查看各教室分布。',
       tab_map: '地图',
@@ -802,6 +823,22 @@
 
   // Start in English
   applyLang('en');
+
+  // ====== FULLSCREEN ======
+  function toggleFullscreen() {
+    const icon = document.querySelector('#fullscreenBtn .material-symbols-outlined');
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+      icon.textContent = 'fullscreen_exit';
+    } else {
+      document.exitFullscreen();
+      icon.textContent = 'fullscreen';
+    }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    const icon = document.querySelector('#fullscreenBtn .material-symbols-outlined');
+    icon.textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
+  });
 </script>
 </body>
 </html>
