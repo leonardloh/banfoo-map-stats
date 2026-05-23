@@ -266,6 +266,51 @@
   .presentation-caption.is-visible {
     opacity: 1;
   }
+
+  /* Presentation Mode — auto-hiding Exit pill.
+     Fixed top-right, glass aesthetic matching the language toggle.
+     Opacity controlled via .is-visible toggle from the JS idle timer. */
+  #presentationExitPill {
+    position: fixed;
+    top: 1.75rem;
+    right: 1.75rem;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 9999px;
+    background: rgba(15, 17, 14, 0.55);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 247, 246, 0.12);
+    color: #fff7f6;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 200ms ease, transform 200ms ease;
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+  }
+  body.presentation-mode #presentationExitPill {
+    display: inline-flex;
+  }
+  #presentationExitPill.is-visible {
+    opacity: 1;
+  }
+  #presentationExitPill:hover {
+    transform: scale(1.05);
+    background: rgba(157, 66, 70, 0.85);
+  }
+  #presentationExitPill:active {
+    transform: scale(0.97);
+  }
+  #presentationExitPill .material-symbols-outlined {
+    font-size: 16px;
+  }
 </style>
 </head>
 
@@ -340,6 +385,12 @@
     <img id="presentationPhotoB" class="presentation-photo" alt="" />
   </div>
   <div id="presentationCaption" class="presentation-caption hidden" aria-live="polite"></div>
+
+  <!-- ====== PRESENTATION EXIT PILL (slice 6) ====== -->
+  <button id="presentationExitPill" type="button" aria-label="Exit Presentation Mode">
+    <span class="material-symbols-outlined">close</span>
+    <span>Exit</span>
+  </button>
 
   <!-- ====== ANALYTICS CARD (Bottom Left) ====== -->
   <div class="fixed bottom-28 left-7 z-[500] w-[280px] opacity-0 animate-slide-up delay-300">
@@ -923,8 +974,13 @@
   document.addEventListener('fullscreenchange', () => {
     const icon = document.querySelector('#fullscreenBtn .material-symbols-outlined');
     icon.textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
-    // Tear down presentation overlay on any fullscreen exit (Esc, system, etc.)
-    if (!document.fullscreenElement && typeof window.exitPresentationMode === 'function') {
+    // Single teardown path: if presentation mode is active and we just left
+    // fullscreen (Esc, system gesture, browser UI), tear it down. The teardown
+    // is idempotent, so duplicate fires from Esc-then-fullscreenchange are
+    // harmless.
+    if (!document.fullscreenElement &&
+        document.body.classList.contains('presentation-mode') &&
+        typeof window.exitPresentationMode === 'function') {
       window.exitPresentationMode();
     }
   });
@@ -1157,6 +1213,31 @@
   let controller = null;
   let preloader = null;
   let rafId = null;
+  let exitPillIdleTimer = null;
+  const EXIT_PILL_IDLE_MS = 2000;
+
+  // ── Exit pill auto-hide ───────────────────────────────────────────────────
+  function showExitPill() {
+    const pill = document.getElementById('presentationExitPill');
+    if (!pill) return;
+    pill.classList.add('is-visible');
+    if (exitPillIdleTimer !== null) clearTimeout(exitPillIdleTimer);
+    exitPillIdleTimer = setTimeout(hideExitPill, EXIT_PILL_IDLE_MS);
+  }
+
+  function hideExitPill() {
+    const pill = document.getElementById('presentationExitPill');
+    if (pill) pill.classList.remove('is-visible');
+    if (exitPillIdleTimer !== null) {
+      clearTimeout(exitPillIdleTimer);
+      exitPillIdleTimer = null;
+    }
+  }
+
+  function handleMouseMove() {
+    if (!document.body.classList.contains('presentation-mode')) return;
+    showExitPill();
+  }
 
   function handleEvent(event) {
     if (event.type === 'fly-to-overview') {
@@ -1220,8 +1301,15 @@
     });
     controller.start(performance.now());
     rafId = requestAnimationFrame(loop);
+
+    // Reveal the exit pill once on entry so the user knows it exists, then let
+    // the idle timer fade it. Subsequent mousemoves re-reveal it.
+    showExitPill();
   }
 
+  // Single teardown — called from Esc, the Exit pill, and `fullscreenchange`.
+  // Idempotent: safe to invoke even when presentation mode isn't active, so the
+  // fullscreenchange listener can fire it without guard logic of its own.
   function exitPresentationMode() {
     if (controller) {
       controller.stop();
@@ -1242,11 +1330,16 @@
       if (imgB) { imgB.src = ''; imgB.classList.remove('is-active'); }
     }
     removeCaption();
+    hideExitPill();
+
     document.body.classList.remove('presentation-mode');
     document.body.classList.remove('photos-active');
+    // Map filter + marker-pane opacity are class-driven, so the removals above
+    // restore them to defaults via the existing CSS transitions. The map's
+    // center/zoom intentionally stays put — the loop pauses where it was.
   }
 
-  // Belt-and-braces Esc handling.
+  // Belt-and-braces Esc handling. Routes to the single teardown.
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       const overlay = document.getElementById('presentationOverlay');
@@ -1255,6 +1348,24 @@
       }
     }
   });
+
+  // Mousemove listener — added once, gated on the presentation-mode body class
+  // so it's a no-op outside of presentation mode (no listener churn on exit).
+  document.addEventListener('mousemove', handleMouseMove);
+
+  // Pill click — also routes to the single teardown. We exit fullscreen
+  // proactively so the dashboard window state matches the user's exit intent;
+  // the resulting `fullscreenchange` re-enters exitPresentationMode, which is
+  // idempotent by design.
+  const exitPill = document.getElementById('presentationExitPill');
+  if (exitPill) {
+    exitPill.addEventListener('click', () => {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      exitPresentationMode();
+    });
+  }
 
   // Photo error short-circuit: if either <img> fails to load, advance.
   for (const id of ['presentationPhotoA', 'presentationPhotoB']) {
