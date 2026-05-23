@@ -225,7 +225,7 @@
   #map {
     transition: filter 800ms ease;
   }
-  body.presentation-mode #map {
+  body.presentation-mode.photos-active #map {
     filter: blur(12px) brightness(0.55);
   }
   .leaflet-marker-pane,
@@ -233,9 +233,9 @@
   .leaflet-shadow-pane {
     transition: opacity 800ms ease;
   }
-  body.presentation-mode .leaflet-marker-pane,
-  body.presentation-mode .leaflet-popup-pane,
-  body.presentation-mode .leaflet-shadow-pane {
+  body.presentation-mode.photos-active .leaflet-marker-pane,
+  body.presentation-mode.photos-active .leaflet-popup-pane,
+  body.presentation-mode.photos-active .leaflet-shadow-pane {
     opacity: 0.15;
   }
 </style>
@@ -890,110 +890,225 @@
     const icon = document.querySelector('#fullscreenBtn .material-symbols-outlined');
     icon.textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
     // Tear down presentation overlay on any fullscreen exit (Esc, system, etc.)
-    if (!document.fullscreenElement) {
-      exitPresentationMode();
+    if (!document.fullscreenElement && typeof window.exitPresentationMode === 'function') {
+      window.exitPresentationMode();
     }
   });
 
-  // ====== PRESENTATION MODE (slice 2) ======
-  // First 12 Penang photos, alphabetical. Inlined for now — slice 4 introduces
-  // a proper manifest module. Filenames are URI-encoded at use site so future
-  // regions with spaces / parentheses work.
-  const PENANG_PHOTOS = [
-    'activity.jpg',
-    'activity_2.jpg',
-    'activity_4.jpg',
-    'class.jpg',
-    'env_cleanining.jpg',
-    'food_offerings.jpg',
-    'guiyi_1.jpg',
-    'guiyi_2.jpg',
-    'guiyi_3.jpg',
-    'lamrin_class.jpg',
-    'lamrin_class_2.jpg',
-    'lamrin_class_3.jpg',
-  ];
-  const PHOTO_DURATION_MS = 4000;
+  // Expose data the presentation module needs (separate ES module scope).
+  window.__map = map;
+  window.__branches = branches;
+  window.__temples = temples;
+</script>
 
-  function penangPhotoUrl(filename) {
-    return 'picture/Penang/' + encodeURIComponent(filename);
+<!-- ====== PRESENTATION MODE (slice 4: Loop Controller + Camera Director) ====== -->
+<script type="module">
+  import { createLoopController } from './presentation/loop-controller.js';
+
+  const map = window.__map;
+  const branches = window.__branches;
+  const temples = window.__temples;
+
+  // ── Photo manifest ────────────────────────────────────────────────────────
+  // First 12 photos per region, alphabetically. URL-encoded at use site so
+  // folders with spaces and parentheses (Ban Foo Monastery, BW Monastery (Singapore))
+  // resolve correctly.
+  const PHOTOS = {
+    penang: [
+      'activity.jpg',
+      'activity_2.jpg',
+      'activity_4.jpg',
+      'class.jpg',
+      'env_cleanining.jpg',
+      'food_offerings.jpg',
+      'guiyi_1.jpg',
+      'guiyi_2.jpg',
+      'guiyi_3.jpg',
+      'lamrin_class.jpg',
+      'lamrin_class_2.jpg',
+      'lamrin_class_3.jpg',
+    ],
+    selangor: [
+      '1.jpg',
+      '2.jpg',
+      '3.jpg',
+      '4.jpg',
+      '481057268_122210889704227245_3998570643023476626_n.jpg',
+      '482139968_122210889782227245_5208648915699176204_n.jpg',
+      '495574895_122229348548227245_3210250271334504930_n.jpg',
+      '495644368_122229348620227245_7533637903504933887_n.jpg',
+      '496049484_122229348644227245_239139137923915840_n.jpg',
+      '497511859_122229348608227245_7962358432539268255_n.jpg',
+      '497581772_122229348596227245_5932384568392354431_n.jpg',
+      '5.jpg',
+    ],
+    banFoo: [
+      '541296909_799627859096304_263547706687473362_n.jpg',
+      '541448583_799627802429643_6763765659455051649_n.jpg',
+      '541495732_799627902429633_7383673081377730478_n.jpg',
+      '541736816_799628019096288_1744021889790002120_n.jpg',
+      '542116444_799627979096292_7418405714053061069_n.jpg',
+      '543121237_802185688840521_2005022319883157151_n.jpg',
+      '545026861_802185842173839_4249986021903643010_n.jpg',
+      '545140103_802185715507185_224275332790882744_n.jpg',
+      '545477232_802185758840514_3550128255076342452_n.jpg',
+      '577480908_853795337012889_5724265034759963934_n.jpg',
+      '577541033_853795217012901_6345923877051382332_n.jpg',
+      '577612778_853795300346226_174974636001622367_n.jpg',
+    ],
+    bw: [
+      '639779238_18153842206434993_915240257727941874_n.jpg',
+      '639815155_18153769687434993_2208385413509708986_n.jpg',
+      '640395654_18153769675434993_6229346205728927089_n.jpg',
+      '640444033_18153842239434993_3406175033529850257_n.jpg',
+      '649228826_18155423818434993_528733331725212060_n.jpg',
+      '649241362_18155423968434993_9111205644625814433_n.jpg',
+      '652292938_18156237076434993_618770299693653655_n.jpg',
+      '652763437_18156237022434993_2874988557600571322_n.jpg',
+      '657237542_18158137081434993_3114385396517492951_n.jpg',
+      '660407873_18158137060434993_2449641064801729342_n.jpg',
+      '660497459_18158715361434993_1973172716400122813_n.jpg',
+      '663158922_18159068311434993_2735375050322049468_n.jpg',
+    ],
+  };
+
+  // Per-region photo folder + display label. URL paths are encoded per-segment.
+  const REGION_FOLDERS = {
+    penang: 'Penang',
+    selangor: 'Selangor',
+    banFoo: 'Ban Foo Monastery',
+    bw: 'BW Monastery (Singapore)',
+  };
+
+  function photoUrl(regionId, filename) {
+    return 'picture/' + encodeURIComponent(REGION_FOLDERS[regionId]) +
+      '/' + encodeURIComponent(filename);
   }
 
-  // Slideshow state
-  let slideshowTimer = null;
-  let slideshowIndex = 0;
-  let slideshowActiveEl = 'A'; // which <img> is currently visible
+  // ── Camera Director ───────────────────────────────────────────────────────
+  // Pad a bounds rectangle outward by a fractional factor (e.g. 0.3 = +30%).
+  function padBounds(bounds, factor) {
+    const sw = bounds.getSouthWest();
+    const ne = bounds.getNorthEast();
+    const latPad = (ne.lat - sw.lat) * factor;
+    const lngPad = (ne.lng - sw.lng) * factor;
+    return L.latLngBounds(
+      [sw.lat - latPad, sw.lng - lngPad],
+      [ne.lat + latPad, ne.lng + lngPad]
+    );
+  }
+
+  function flyToBranchesByState(stateName, padFactor) {
+    const points = branches
+      .filter((b) => b.state === stateName)
+      .map((b) => [b.lat, b.lng]);
+    const bounds = padBounds(L.latLngBounds(points), padFactor);
+    map.flyToBounds(bounds, { duration: 2.5 });
+  }
+
+  function flyToRegion(regionId) {
+    if (regionId === 'penang') {
+      flyToBranchesByState('Penang', 0.3);
+    } else if (regionId === 'selangor') {
+      flyToBranchesByState('Selangor', 0.2);
+    } else if (regionId === 'banFoo') {
+      map.flyTo([1.636, 103.807], 14, { duration: 2.5 });
+    } else if (regionId === 'bw') {
+      map.flyTo([1.437, 103.786], 14, { duration: 2.5 });
+    }
+  }
+
+  function flyToOverview() {
+    map.flyTo([3.2, 103.8], 7, { duration: 2.5 });
+  }
+
+  // ── Photo stage (generalised from slice 2) ────────────────────────────────
+  let activeImg = 'A';
+
+  function restartKenBurns(el) {
+    el.style.animation = 'none';
+    // eslint-disable-next-line no-unused-expressions
+    el.offsetWidth; // force reflow so the next .is-active restarts keyframes
+    el.style.animation = '';
+  }
+
+  // Show `url` on whichever <img> is currently inactive, then swap. Crossfades
+  // via the 600ms CSS transition on `.presentation-photo`.
+  function showPhoto(url) {
+    const imgA = document.getElementById('presentationPhotoA');
+    const imgB = document.getElementById('presentationPhotoB');
+    if (!imgA || !imgB) return;
+    const incoming = activeImg === 'A' ? imgB : imgA;
+    const outgoing = activeImg === 'A' ? imgA : imgB;
+    incoming.src = url;
+    restartKenBurns(incoming);
+    incoming.classList.add('is-active');
+    outgoing.classList.remove('is-active');
+    activeImg = activeImg === 'A' ? 'B' : 'A';
+  }
+
+  // ── Controller wiring ─────────────────────────────────────────────────────
+  let controller = null;
+  let rafId = null;
+
+  function handleEvent(event) {
+    if (event.type === 'fly-to-overview') {
+      document.body.classList.remove('photos-active');
+      flyToOverview();
+    } else if (event.type === 'fly-to-region') {
+      document.body.classList.remove('photos-active');
+      flyToRegion(event.regionId);
+    } else if (event.type === 'show-photo') {
+      document.body.classList.add('photos-active');
+      const list = PHOTOS[event.regionId];
+      const url = photoUrl(event.regionId, list[event.photoIndex]);
+      showPhoto(url);
+    }
+    // 'stopped' is handled by exitPresentationMode below.
+  }
+
+  function loop(now) {
+    if (controller) {
+      controller.tick(now);
+      rafId = requestAnimationFrame(loop);
+    }
+  }
 
   function enterPresentationMode() {
     const overlay = document.getElementById('presentationOverlay');
     const imgA = document.getElementById('presentationPhotoA');
     const imgB = document.getElementById('presentationPhotoB');
-
-    // Fresh start: index 0 visible on A, B preloads next.
-    slideshowIndex = 0;
-    slideshowActiveEl = 'A';
-    imgA.src = penangPhotoUrl(PENANG_PHOTOS[0]);
-    imgA.classList.add('is-active');
-    imgB.classList.remove('is-active');
-    imgB.src = penangPhotoUrl(PENANG_PHOTOS[1 % PENANG_PHOTOS.length]);
+    if (imgA) { imgA.src = ''; imgA.classList.remove('is-active'); }
+    if (imgB) { imgB.src = ''; imgB.classList.remove('is-active'); }
+    activeImg = 'A';
 
     overlay.classList.remove('hidden');
-    // Flip the body class so the Map phase visuals (blur, dim, marker fade)
-    // animate in via CSS transitions while the photo overlay reveals.
     document.body.classList.add('presentation-mode');
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
 
-    // Drive the cycle. Each tick advances to the next photo, swapping which
-    // <img> is active so the 600ms opacity transition handles the crossfade.
-    if (slideshowTimer !== null) clearInterval(slideshowTimer);
-    slideshowTimer = setInterval(advanceSlideshow, PHOTO_DURATION_MS);
-  }
-
-  // Ken Burns restart trick: removing then re-adding .is-active in the next
-  // frame would still keep the running animation alive on browsers that
-  // dedupe. Forcing animation:none and reading offsetWidth flushes the
-  // animation state so the next class add starts the keyframes from scale(1).
-  function restartKenBurns(el) {
-    el.style.animation = 'none';
-    // eslint-disable-next-line no-unused-expressions
-    el.offsetWidth; // force reflow
-    el.style.animation = '';
-  }
-
-  function advanceSlideshow() {
-    const imgA = document.getElementById('presentationPhotoA');
-    const imgB = document.getElementById('presentationPhotoB');
-    if (!imgA || !imgB) return;
-
-    slideshowIndex = (slideshowIndex + 1) % PENANG_PHOTOS.length;
-    const nextNextIndex = (slideshowIndex + 1) % PENANG_PHOTOS.length;
-
-    if (slideshowActiveEl === 'A') {
-      // B already holds the photo we're transitioning to. Reveal it.
-      restartKenBurns(imgB);
-      imgB.classList.add('is-active');
-      imgA.classList.remove('is-active');
-      slideshowActiveEl = 'B';
-      // Preload the one after, into the now-hidden A.
-      imgA.src = penangPhotoUrl(PENANG_PHOTOS[nextNextIndex]);
-    } else {
-      restartKenBurns(imgA);
-      imgA.classList.add('is-active');
-      imgB.classList.remove('is-active');
-      slideshowActiveEl = 'A';
-      imgB.src = penangPhotoUrl(PENANG_PHOTOS[nextNextIndex]);
-    }
+    controller = createLoopController({
+      regions: ['penang', 'selangor', 'banFoo', 'bw'],
+      photosPerRegion: 12,
+      openingHoldMs: 3000,
+      flyDurationMs: 2500,
+      photoDurationMs: 4000,
+      onEvent: handleEvent,
+    });
+    controller.start(performance.now());
+    rafId = requestAnimationFrame(loop);
   }
 
   function exitPresentationMode() {
-    if (slideshowTimer !== null) {
-      clearInterval(slideshowTimer);
-      slideshowTimer = null;
+    if (controller) {
+      controller.stop();
+      controller = null;
     }
-    slideshowIndex = 0;
-    slideshowActiveEl = 'A';
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
 
     const overlay = document.getElementById('presentationOverlay');
     if (overlay && !overlay.classList.contains('hidden')) {
@@ -1003,12 +1118,11 @@
       if (imgA) { imgA.src = ''; imgA.classList.remove('is-active'); }
       if (imgB) { imgB.src = ''; imgB.classList.remove('is-active'); }
     }
-    // Drop the body class — Leaflet container un-blurs and markers fade back
-    // in over the same 800ms transition defined in CSS.
     document.body.classList.remove('presentation-mode');
+    document.body.classList.remove('photos-active');
   }
-  // Belt-and-braces Esc handling: if fullscreen never engaged, fullscreenchange
-  // won't fire — catch Esc directly so the overlay still tears down.
+
+  // Belt-and-braces Esc handling.
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       const overlay = document.getElementById('presentationOverlay');
@@ -1017,6 +1131,20 @@
       }
     }
   });
+
+  // Photo error short-circuit: if either <img> fails to load, advance.
+  for (const id of ['presentationPhotoA', 'presentationPhotoB']) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('error', () => {
+      if (controller) controller.photoErrored();
+    });
+  }
+
+  // Expose entry points for the button (onclick="...") and the fullscreenchange
+  // handler defined in the non-module script above.
+  window.enterPresentationMode = enterPresentationMode;
+  window.exitPresentationMode = exitPresentationMode;
 </script>
+
 </body>
 </html>
