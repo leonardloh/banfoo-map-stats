@@ -5,17 +5,19 @@
 //   1. opening hold on Overview     — openingHoldMs (first time only)
 //   2. for each region in order:
 //        a. fly-to-region            — flyDurationMs
-//        b. show-photo × photosPerRegion — photoDurationMs each
+//        b. region-hold              — postFlyHoldMs (map sits crisp at arrival)
+//        c. show-photo × photosPerRegion — photoDurationMs each
 //   3. fly-to-overview (chapter break) — flyDurationMs, then loop back to 2a
 export function createLoopController({
   regions,
   photosPerRegion,
   openingHoldMs,
   flyDurationMs,
+  postFlyHoldMs = 0,
   photoDurationMs,
   onEvent,
 }) {
-  // State: 'idle' | 'opening' | 'fly-region' | 'photo' | 'chapter-overview' | 'stopped'
+  // State: 'idle' | 'opening' | 'fly-region' | 'region-hold' | 'photo' | 'chapter-overview' | 'stopped'
   let state = 'idle';
   let phaseStart = 0;       // when current phase started
   let phaseDuration = 0;    // ms remaining for current phase
@@ -38,6 +40,15 @@ export function createLoopController({
     phaseStart = now;
     phaseDuration = flyDurationMs;
     emit({ type: 'fly-to-region', regionId: regions[regionIndex] });
+  }
+
+  function enterRegionHold(now) {
+    state = 'region-hold';
+    phaseStart = now;
+    phaseDuration = postFlyHoldMs;
+    // No event — the map is already at the destination from fly-to-region.
+    // The host keeps the photos-active class off (no blur, no photo overlay)
+    // for the duration of this hold, then receives show-photo next.
   }
 
   function enterPhoto(now) {
@@ -64,6 +75,9 @@ export function createLoopController({
       enterFlyRegion(now);
     } else if (state === 'fly-region') {
       photoIndex = 0;
+      if (postFlyHoldMs > 0) enterRegionHold(now);
+      else enterPhoto(now);
+    } else if (state === 'region-hold') {
       enterPhoto(now);
     } else if (state === 'photo') {
       photoIndex += 1;

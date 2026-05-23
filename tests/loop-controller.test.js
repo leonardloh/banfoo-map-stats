@@ -141,6 +141,75 @@ describe('loop controller — region & photo progression', () => {
   });
 });
 
+describe('loop controller — post-fly region hold', () => {
+  it('with postFlyHoldMs set, holds before the first photo of a region', () => {
+    const rec = makeRecorder();
+    const ctrl = createLoopController({
+      ...DEFAULTS,
+      postFlyHoldMs: 3000,
+      onEvent: rec.onEvent,
+    });
+    ctrl.start(0);
+    ctrl.tick(3000); // → fly-to-region penang
+    expect(rec.events.at(-1)).toEqual({ type: 'fly-to-region', regionId: 'penang' });
+
+    // Fly duration elapses, but we should NOT see show-photo yet — the hold runs.
+    ctrl.tick(3000 + 2500);
+    expect(rec.events.at(-1)).toEqual({ type: 'fly-to-region', regionId: 'penang' });
+
+    // Just before the hold elapses — still no show-photo.
+    ctrl.tick(3000 + 2500 + 2999);
+    expect(rec.events.at(-1)).toEqual({ type: 'fly-to-region', regionId: 'penang' });
+
+    // Hold elapses → first photo of penang fires.
+    ctrl.tick(3000 + 2500 + 3000);
+    expect(rec.events.at(-1)).toEqual({
+      type: 'show-photo',
+      regionId: 'penang',
+      photoIndex: 0,
+    });
+  });
+
+  it('hold applies on every region transition, not just the first', () => {
+    const rec = makeRecorder();
+    const ctrl = createLoopController({
+      ...DEFAULTS,
+      postFlyHoldMs: 3000,
+      onEvent: rec.onEvent,
+    });
+    ctrl.start(0);
+    let t = 0;
+    function step(ms) { t += ms; ctrl.tick(t); }
+    step(3000);           // → fly-to-region penang
+    step(2500);           // → region-hold (no event)
+    step(3000);           // → show-photo penang 0
+    for (let i = 1; i < 12; i++) step(4000); // photos 1..11
+    step(4000);           // → fly-to-region selangor
+    expect(rec.events.at(-1)).toEqual({ type: 'fly-to-region', regionId: 'selangor' });
+    step(2500);           // hold — still last event is fly-to-region
+    expect(rec.events.at(-1)).toEqual({ type: 'fly-to-region', regionId: 'selangor' });
+    step(3000);           // → show-photo selangor 0
+    expect(rec.events.at(-1)).toEqual({
+      type: 'show-photo',
+      regionId: 'selangor',
+      photoIndex: 0,
+    });
+  });
+
+  it('defaults postFlyHoldMs to 0 so omitting it preserves prior timing', () => {
+    const rec = makeRecorder();
+    const ctrl = createLoopController({ ...DEFAULTS, onEvent: rec.onEvent });
+    ctrl.start(0);
+    ctrl.tick(3000);
+    ctrl.tick(5500); // fly + 0ms hold → show-photo immediately
+    expect(rec.events.at(-1)).toEqual({
+      type: 'show-photo',
+      regionId: 'penang',
+      photoIndex: 0,
+    });
+  });
+});
+
 describe('loop controller — error and stop', () => {
   it('photoErrored short-circuits the current photo timer', () => {
     const rec = makeRecorder();
