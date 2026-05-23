@@ -197,6 +197,18 @@
   .marker-cluster { background: none !important; }
   .marker-cluster div { background: none !important; }
 
+  /* Presentation Mode overlay — fades in/out around fly phases so the map
+     fly-to between regions is actually visible. Default to transparent so
+     that during fly-to-region / fly-to-overview the map shows through; the
+     photos-active body class fades the overlay (and its photo) back in. */
+  #presentationOverlay {
+    opacity: 0;
+    transition: opacity 800ms ease;
+  }
+  body.photos-active #presentationOverlay {
+    opacity: 1;
+  }
+
   /* Presentation Mode photo crossfade */
   .presentation-photo {
     position: absolute;
