@@ -238,6 +238,34 @@
   body.presentation-mode.photos-active .leaflet-shadow-pane {
     opacity: 0.15;
   }
+
+  /* Presentation Mode — Region caption (bottom-left, photo phase only). */
+  .presentation-caption {
+    position: fixed;
+    bottom: 2.5rem;
+    left: 2.5rem;
+    z-index: 10000;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-size: 1.875rem;
+    line-height: 1.1;
+    color: #fafaf5;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4);
+    padding: 0.625rem 1.125rem;
+    background: rgba(20, 20, 20, 0.25);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 0.875rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+    will-change: opacity;
+  }
+  .presentation-caption.is-visible {
+    opacity: 1;
+  }
 </style>
 </head>
 
@@ -311,6 +339,7 @@
     <img id="presentationPhotoA" class="presentation-photo" alt="" />
     <img id="presentationPhotoB" class="presentation-photo" alt="" />
   </div>
+  <div id="presentationCaption" class="presentation-caption hidden" aria-live="polite"></div>
 
   <!-- ====== ANALYTICS CARD (Bottom Left) ====== -->
   <div class="fixed bottom-28 left-7 z-[500] w-[280px] opacity-0 animate-slide-up delay-300">
@@ -802,6 +831,8 @@
 
   // ====== i18n TRANSLATION SYSTEM ======
   let currentLang = 'en';
+  // Mirror onto window so the (separately-scoped) presentation module can read it.
+  window.currentLang = currentLang;
 
   const i18n = {
     en: {
@@ -869,7 +900,10 @@
 
   function toggleLang() {
     currentLang = currentLang === 'en' ? 'zh' : 'en';
+    window.currentLang = currentLang;
     applyLang(currentLang);
+    // Let other (module-scoped) listeners know — e.g. the presentation caption.
+    window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: currentLang } }));
   }
 
   // Start in English
@@ -980,6 +1014,14 @@
     bw: 'BW Monastery (Singapore)',
   };
 
+  // Bilingual region labels for the photo-phase caption.
+  const REGION_LABELS = {
+    penang:   { labelEn: 'Penang',            labelZh: '槟城' },
+    selangor: { labelEn: 'Selangor',          labelZh: '雪兰莪' },
+    banFoo:   { labelEn: 'Ban Foo Monastery', labelZh: '万福寺' },
+    bw:       { labelEn: 'BW Monastery',      labelZh: '吉祥宝聚寺' },
+  };
+
   function photoUrl(regionId, filename) {
     return 'picture/' + encodeURIComponent(REGION_FOLDERS[regionId]) +
       '/' + encodeURIComponent(filename);
@@ -1047,6 +1089,57 @@
     activeImg = activeImg === 'A' ? 'B' : 'A';
   }
 
+  // ── Region caption ────────────────────────────────────────────────────────
+  // Bottom-left label naming the currently-playing region. Visible only during
+  // a region's photo phase; hidden during map-fly transitions and Overview holds.
+  let captionRegionId = null;
+
+  function captionTextFor(regionId) {
+    const labels = REGION_LABELS[regionId];
+    if (!labels) return '';
+    const lang = (typeof window !== 'undefined' && window.currentLang) || 'en';
+    return lang === 'zh' ? labels.labelZh : labels.labelEn;
+  }
+
+  function showCaption(regionId) {
+    const el = document.getElementById('presentationCaption');
+    if (!el) return;
+    captionRegionId = regionId;
+    el.textContent = captionTextFor(regionId);
+    el.classList.remove('hidden');
+    // Force reflow so the opacity transition runs even on the very first show.
+    // eslint-disable-next-line no-unused-expressions
+    el.offsetWidth;
+    el.classList.add('is-visible');
+  }
+
+  function hideCaption() {
+    const el = document.getElementById('presentationCaption');
+    captionRegionId = null;
+    if (!el) return;
+    el.classList.remove('is-visible');
+  }
+
+  function removeCaption() {
+    const el = document.getElementById('presentationCaption');
+    captionRegionId = null;
+    if (!el) return;
+    el.classList.remove('is-visible');
+    el.classList.add('hidden');
+    el.textContent = '';
+  }
+
+  // Keep caption text in sync with the active language while a region is showing.
+  function refreshCaptionLang() {
+    if (!captionRegionId) return;
+    const el = document.getElementById('presentationCaption');
+    if (!el) return;
+    el.textContent = captionTextFor(captionRegionId);
+  }
+  // Live language switch: when the user toggles language mid-presentation, the
+  // i18n system dispatches `langchange` on window — re-render the caption then.
+  window.addEventListener('langchange', refreshCaptionLang);
+
   // ── Controller wiring ─────────────────────────────────────────────────────
   let controller = null;
   let rafId = null;
@@ -1054,15 +1147,18 @@
   function handleEvent(event) {
     if (event.type === 'fly-to-overview') {
       document.body.classList.remove('photos-active');
+      hideCaption();
       flyToOverview();
     } else if (event.type === 'fly-to-region') {
       document.body.classList.remove('photos-active');
+      hideCaption();
       flyToRegion(event.regionId);
     } else if (event.type === 'show-photo') {
       document.body.classList.add('photos-active');
       const list = PHOTOS[event.regionId];
       const url = photoUrl(event.regionId, list[event.photoIndex]);
       showPhoto(url);
+      showCaption(event.regionId);
     }
     // 'stopped' is handled by exitPresentationMode below.
   }
@@ -1118,6 +1214,7 @@
       if (imgA) { imgA.src = ''; imgA.classList.remove('is-active'); }
       if (imgB) { imgB.src = ''; imgB.classList.remove('is-active'); }
     }
+    removeCaption();
     document.body.classList.remove('presentation-mode');
     document.body.classList.remove('photos-active');
   }
