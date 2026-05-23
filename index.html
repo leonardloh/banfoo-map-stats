@@ -259,6 +259,14 @@
     <button id="fullscreenBtn" onclick="toggleFullscreen()" class="w-10 h-10 glass-panel rounded-xl flex items-center justify-center text-on-surface-variant shadow-lg hover:text-primary hover:scale-105 transition-all active:scale-95">
       <span class="material-symbols-outlined text-xl">fullscreen</span>
     </button>
+    <button id="presentationBtn" onclick="enterPresentationMode()" title="Presentation Mode" class="w-10 h-10 glass-panel rounded-xl flex items-center justify-center text-on-surface-variant shadow-lg hover:text-primary hover:scale-105 transition-all active:scale-95">
+      <span class="material-symbols-outlined text-xl">slideshow</span>
+    </button>
+  </div>
+
+  <!-- ====== PRESENTATION PHOTO OVERLAY ====== -->
+  <div id="presentationOverlay" class="fixed inset-0 z-[9999] hidden bg-black">
+    <img id="presentationPhoto" class="w-full h-full" style="object-fit: cover;" alt="" />
   </div>
 
   <!-- ====== ANALYTICS CARD (Bottom Left) ====== -->
@@ -838,6 +846,39 @@
   document.addEventListener('fullscreenchange', () => {
     const icon = document.querySelector('#fullscreenBtn .material-symbols-outlined');
     icon.textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
+    // Tear down presentation overlay on any fullscreen exit (Esc, system, etc.)
+    if (!document.fullscreenElement) {
+      exitPresentationMode();
+    }
+  });
+
+  // ====== PRESENTATION MODE (slice 1) ======
+  function enterPresentationMode() {
+    const overlay = document.getElementById('presentationOverlay');
+    const photo = document.getElementById('presentationPhoto');
+    photo.src = 'picture/Penang/' + encodeURIComponent('activity.jpg');
+    overlay.classList.remove('hidden');
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  }
+  function exitPresentationMode() {
+    const overlay = document.getElementById('presentationOverlay');
+    if (overlay && !overlay.classList.contains('hidden')) {
+      overlay.classList.add('hidden');
+      const photo = document.getElementById('presentationPhoto');
+      if (photo) photo.src = '';
+    }
+  }
+  // Belt-and-braces Esc handling: if fullscreen never engaged, fullscreenchange
+  // won't fire — catch Esc directly so the overlay still tears down.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const overlay = document.getElementById('presentationOverlay');
+      if (overlay && !overlay.classList.contains('hidden')) {
+        exitPresentationMode();
+      }
+    }
   });
 </script>
 </body>
