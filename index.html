@@ -196,6 +196,18 @@
   /* Hide default markercluster styles */
   .marker-cluster { background: none !important; }
   .marker-cluster div { background: none !important; }
+
+  /* Presentation Mode photo crossfade */
+  .presentation-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+  .presentation-photo.is-active { opacity: 1; }
 </style>
 </head>
 
@@ -266,7 +278,8 @@
 
   <!-- ====== PRESENTATION PHOTO OVERLAY ====== -->
   <div id="presentationOverlay" class="fixed inset-0 z-[9999] hidden bg-black">
-    <img id="presentationPhoto" class="w-full h-full" style="object-fit: cover;" alt="" />
+    <img id="presentationPhotoA" class="presentation-photo" alt="" />
+    <img id="presentationPhotoB" class="presentation-photo" alt="" />
   </div>
 
   <!-- ====== ANALYTICS CARD (Bottom Left) ====== -->
@@ -852,22 +865,97 @@
     }
   });
 
-  // ====== PRESENTATION MODE (slice 1) ======
+  // ====== PRESENTATION MODE (slice 2) ======
+  // First 12 Penang photos, alphabetical. Inlined for now — slice 4 introduces
+  // a proper manifest module. Filenames are URI-encoded at use site so future
+  // regions with spaces / parentheses work.
+  const PENANG_PHOTOS = [
+    'activity.jpg',
+    'activity_2.jpg',
+    'activity_4.jpg',
+    'class.jpg',
+    'env_cleanining.jpg',
+    'food_offerings.jpg',
+    'guiyi_1.jpg',
+    'guiyi_2.jpg',
+    'guiyi_3.jpg',
+    'lamrin_class.jpg',
+    'lamrin_class_2.jpg',
+    'lamrin_class_3.jpg',
+  ];
+  const PHOTO_DURATION_MS = 4000;
+
+  function penangPhotoUrl(filename) {
+    return 'picture/Penang/' + encodeURIComponent(filename);
+  }
+
+  // Slideshow state
+  let slideshowTimer = null;
+  let slideshowIndex = 0;
+  let slideshowActiveEl = 'A'; // which <img> is currently visible
+
   function enterPresentationMode() {
     const overlay = document.getElementById('presentationOverlay');
-    const photo = document.getElementById('presentationPhoto');
-    photo.src = 'picture/Penang/' + encodeURIComponent('activity.jpg');
+    const imgA = document.getElementById('presentationPhotoA');
+    const imgB = document.getElementById('presentationPhotoB');
+
+    // Fresh start: index 0 visible on A, B preloads next.
+    slideshowIndex = 0;
+    slideshowActiveEl = 'A';
+    imgA.src = penangPhotoUrl(PENANG_PHOTOS[0]);
+    imgA.classList.add('is-active');
+    imgB.classList.remove('is-active');
+    imgB.src = penangPhotoUrl(PENANG_PHOTOS[1 % PENANG_PHOTOS.length]);
+
     overlay.classList.remove('hidden');
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
+
+    // Drive the cycle. Each tick advances to the next photo, swapping which
+    // <img> is active so the 600ms opacity transition handles the crossfade.
+    if (slideshowTimer !== null) clearInterval(slideshowTimer);
+    slideshowTimer = setInterval(advanceSlideshow, PHOTO_DURATION_MS);
   }
+
+  function advanceSlideshow() {
+    const imgA = document.getElementById('presentationPhotoA');
+    const imgB = document.getElementById('presentationPhotoB');
+    if (!imgA || !imgB) return;
+
+    slideshowIndex = (slideshowIndex + 1) % PENANG_PHOTOS.length;
+    const nextNextIndex = (slideshowIndex + 1) % PENANG_PHOTOS.length;
+
+    if (slideshowActiveEl === 'A') {
+      // B already holds the photo we're transitioning to. Reveal it.
+      imgB.classList.add('is-active');
+      imgA.classList.remove('is-active');
+      slideshowActiveEl = 'B';
+      // Preload the one after, into the now-hidden A.
+      imgA.src = penangPhotoUrl(PENANG_PHOTOS[nextNextIndex]);
+    } else {
+      imgA.classList.add('is-active');
+      imgB.classList.remove('is-active');
+      slideshowActiveEl = 'A';
+      imgB.src = penangPhotoUrl(PENANG_PHOTOS[nextNextIndex]);
+    }
+  }
+
   function exitPresentationMode() {
+    if (slideshowTimer !== null) {
+      clearInterval(slideshowTimer);
+      slideshowTimer = null;
+    }
+    slideshowIndex = 0;
+    slideshowActiveEl = 'A';
+
     const overlay = document.getElementById('presentationOverlay');
     if (overlay && !overlay.classList.contains('hidden')) {
       overlay.classList.add('hidden');
-      const photo = document.getElementById('presentationPhoto');
-      if (photo) photo.src = '';
+      const imgA = document.getElementById('presentationPhotoA');
+      const imgB = document.getElementById('presentationPhotoB');
+      if (imgA) { imgA.src = ''; imgA.classList.remove('is-active'); }
+      if (imgB) { imgB.src = ''; imgB.classList.remove('is-active'); }
     }
   }
   // Belt-and-braces Esc handling: if fullscreen never engaged, fullscreenchange
