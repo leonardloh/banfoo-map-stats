@@ -904,6 +904,7 @@
 <!-- ====== PRESENTATION MODE (slice 4: Loop Controller + Camera Director) ====== -->
 <script type="module">
   import { createLoopController } from './presentation/loop-controller.js';
+  import { createPhotoPreloader } from './presentation/photo-preloader.js';
 
   const map = window.__map;
   const branches = window.__branches;
@@ -985,6 +986,18 @@
       '/' + encodeURIComponent(filename);
   }
 
+  // Cycle order matches the controller's `regions` array. The flat list is
+  // 48 URLs long (4 regions × 12 photos) and feeds the Photo Preloader so
+  // it can warm slots N+1 and N+2 across region boundaries.
+  const REGION_ORDER = ['penang', 'selangor', 'banFoo', 'bw'];
+  const FLAT_PHOTO_URLS = REGION_ORDER.flatMap((regionId) =>
+    PHOTOS[regionId].map((filename) => photoUrl(regionId, filename))
+  );
+
+  function globalPhotoIndex(regionId, photoIndex) {
+    return REGION_ORDER.indexOf(regionId) * 12 + photoIndex;
+  }
+
   // ── Camera Director ───────────────────────────────────────────────────────
   // Pad a bounds rectangle outward by a fractional factor (e.g. 0.3 = +30%).
   function padBounds(bounds, factor) {
@@ -1049,6 +1062,7 @@
 
   // ── Controller wiring ─────────────────────────────────────────────────────
   let controller = null;
+  let preloader = null;
   let rafId = null;
 
   function handleEvent(event) {
@@ -1063,6 +1077,12 @@
       const list = PHOTOS[event.regionId];
       const url = photoUrl(event.regionId, list[event.photoIndex]);
       showPhoto(url);
+      // Warm the next two slots (N+1, N+2) so the upcoming photos —
+      // including the first photo of the next region across boundaries —
+      // are already in cache by the time their show-photo events fire.
+      if (preloader) {
+        preloader.preloadAround(globalPhotoIndex(event.regionId, event.photoIndex));
+      }
     }
     // 'stopped' is handled by exitPresentationMode below.
   }
@@ -1088,8 +1108,14 @@
       document.documentElement.requestFullscreen().catch(() => {});
     }
 
+    // Build the preloader BEFORE the controller starts so the very first
+    // Penang photo can be fetched during the 3s opening hold + 2.5s
+    // fly-to-Penang (~5.5s of headroom).
+    preloader = createPhotoPreloader({ urls: FLAT_PHOTO_URLS });
+    preloader.preloadAround(0);
+
     controller = createLoopController({
-      regions: ['penang', 'selangor', 'banFoo', 'bw'],
+      regions: REGION_ORDER,
       photosPerRegion: 12,
       openingHoldMs: 3000,
       flyDurationMs: 2500,
@@ -1105,6 +1131,7 @@
       controller.stop();
       controller = null;
     }
+    preloader = null;
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
