@@ -1126,7 +1126,7 @@
       .filter((b) => b.state === stateName)
       .map((b) => [b.lat, b.lng]);
     const bounds = padBounds(L.latLngBounds(points), padFactor);
-    map.flyToBounds(bounds, { duration: 2.5 });
+    map.flyToBounds(bounds, { duration: 5 });
   }
 
   function flyToRegion(regionId) {
@@ -1135,14 +1135,14 @@
     } else if (regionId === 'selangor') {
       flyToBranchesByState('Selangor', 0.2);
     } else if (regionId === 'banFoo') {
-      map.flyTo([1.636, 103.807], 14, { duration: 2.5 });
+      map.flyTo([1.636, 103.807], 14, { duration: 5 });
     } else if (regionId === 'bw') {
-      map.flyTo([1.437, 103.786], 14, { duration: 2.5 });
+      map.flyTo([1.437, 103.786], 14, { duration: 5 });
     }
   }
 
   function flyToOverview() {
-    map.flyTo([3.2, 103.8], 7, { duration: 2.5 });
+    map.flyTo([3.2, 103.8], 7, { duration: 5 });
   }
 
   // ── Photo stage (generalised from slice 2) ────────────────────────────────
@@ -1307,7 +1307,7 @@
       regions: REGION_ORDER,
       photosPerRegion: 12,
       openingHoldMs: 3000,
-      flyDurationMs: 2500,
+      flyDurationMs: 5000,
       postFlyHoldMs: 3000,
       photoDurationMs: 4000,
       onEvent: handleEvent,
